@@ -2,7 +2,7 @@
 // Bridges real-time Firestore with local JSON files & Server APIs for rock-solid reliability
 
 import { db, auth } from './firebase-config.js';
-import { collection, onSnapshot, doc, updateDoc, deleteDoc, addDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
+import { collection, onSnapshot, doc, updateDoc, deleteDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
 
 async function requireAdminAuth() {
     const user = auth?.currentUser;
@@ -68,11 +68,15 @@ export async function setReviewsVisibility(showReviews) {
 }
 
 export function subscribeReviewsVisibility(callback) {
-    getReviewsVisibility().then(callback);
+    let receivedSnapshot = false;
+    getReviewsVisibility().then(visible => {
+        if (!receivedSnapshot) callback(visible);
+    });
 
     try {
         return onSnapshot(doc(db, "settings", "reviews"), (docSnap) => {
             if (docSnap.exists()) {
+                receivedSnapshot = true;
                 const data = docSnap.data();
                 callback(data.visible !== false);
             }
@@ -85,9 +89,10 @@ export function subscribeReviewsVisibility(callback) {
 }
 
 // 2. Reviews Data
-export async function fetchReviewsList() {
+export async function fetchReviewsList(includePrivate = false) {
     try {
-        const res = await fetch('/api/reviews');
+        const headers = includePrivate ? await getAdminAuthHeaders() : {};
+        const res = await fetch('/api/reviews', { headers });
         if (res.ok) {
             return await res.json();
         }
@@ -99,12 +104,13 @@ export async function fetchReviewsList() {
 
 export async function createNewReview(reviewData) {
     const headers = await getAdminAuthHeaders();
+    const docRef = doc(collection(db, "reviews"));
     let fileResult = null;
     try {
         const res = await fetch('/api/reviews', {
             method: 'POST',
             headers,
-            body: JSON.stringify(reviewData)
+            body: JSON.stringify({ ...reviewData, id: docRef.id })
         });
         if (res.ok) {
             const data = await res.json();
@@ -115,13 +121,14 @@ export async function createNewReview(reviewData) {
     }
 
     let dbError = null;
-    let docRef = null;
+    let savedToDb = false;
     try {
-        docRef = await addDoc(collection(db, "reviews"), {
+        await setDoc(docRef, {
             ...reviewData,
             visible: reviewData.visible !== false,
             createdAt: serverTimestamp()
         });
+        savedToDb = true;
     } catch (dbErr) {
         dbError = dbErr;
         console.error("Firestore review add failed:", dbErr);
@@ -131,7 +138,7 @@ export async function createNewReview(reviewData) {
         throw dbError;
     }
 
-    return fileResult || (docRef ? { id: docRef.id, ...reviewData } : null);
+    return fileResult || (savedToDb ? { id: docRef.id, ...reviewData } : null);
 }
 
 export async function toggleReviewItem(id, nextVisible) {

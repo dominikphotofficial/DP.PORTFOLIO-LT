@@ -230,6 +230,7 @@
         })();
 
         import { db } from './firebase-config.js';
+        import { escapeReviewText } from './review-render-utils.js';
         import { collection, doc, getDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
 
         const dateInput = document.getElementById('rev-date');
@@ -307,7 +308,7 @@
                     dateInput.value = data.sessionDate;
                 }
 
-                const sessionDesc = data.sessionTag ? ` · ${data.sessionTag}` : '';
+                const sessionDesc = data.sessionTag ? ` · ${escapeReviewText(data.sessionTag)}` : '';
                 const typeLabel = data.type === 'tfp' ? 'TFP projektas' : 'Mokama paslauga';
                 showTokenBanner(`<strong>Patvirtintas asmeninis kvietimas</strong> · ${typeLabel}${sessionDesc ? sessionDesc : ''}. Laukai užpildyti automatiškai.`);
                 if (lockedActions) lockedActions.style.display = 'none';

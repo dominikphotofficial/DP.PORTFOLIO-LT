@@ -1241,6 +1241,7 @@
     <script type="module">
         import { db, auth, storage } from './firebase-config.js';
         import { subscribeReviewsVisibility, fetchReviewsList } from './reviews-manager.js';
+        import { escapeReviewText as esc, safeReviewLink } from './review-render-utils.js';
         import { collection, addDoc, serverTimestamp, query, where, onSnapshot, doc } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
         import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-storage.js";
         import { buildEmail } from './email-templates.js';
@@ -1275,35 +1276,34 @@
                 const isTfp = (rev.type === 'tfp');
                 const badgeText = isTfp ? 'TFP Projektas' : 'Mokama Paslauga';
                 const badgeClass = isTfp ? 'review-badge-tfp' : 'review-badge-service';
-                const starsCount = Math.max(1, Math.min(5, rev.rating || 5));
+                const starsCount = Math.max(1, Math.min(5, parseInt(rev.rating, 10) || 5));
                 const starsHtml = '★'.repeat(starsCount) + '☆'.repeat(5 - starsCount);
                 const initials = getInitials(rev.clientName);
                 const verifiedText = isTfp ? '✓ Patvirtintas modelis' : '✓ Patvirtintas klientas';
 
-                let linkHtml = '';
-                if (rev.reviewLink && rev.reviewLink.trim()) {
-                    const safeUrl = rev.reviewLink.trim();
-                    linkHtml = `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="review-link-badge">Atsiliepimo nuoroda ↗</a>`;
-                }
+                const safeUrl = safeReviewLink(rev.reviewLink);
+                const linkHtml = safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="review-link-badge">Atsiliepimo nuoroda ↗</a>` : '';
 
                 card.innerHTML = `
                     <div class="review-top">
                         <span class="review-stars">${starsHtml}</span>
                         <span class="review-badge ${badgeClass}">${badgeText}</span>
                     </div>
-                    <p class="review-text">„${rev.comment || rev.reviewText || ''}“</p>
+                    <p class="review-text">„${esc(rev.comment || rev.reviewText || '')}“</p>
                     <div class="review-author-block">
                         <div class="review-author-row">
-                            <div class="review-avatar">${initials}</div>
+                            <div class="review-avatar">${esc(initials)}</div>
                             <div class="review-author-info">
-                                <span class="review-author-name">${rev.clientName || 'Klientas'}</span>
-                                <span class="review-session-note">${rev.sessionTag || rev.category || (isTfp ? 'TFP fotosesija' : 'Fotosesija')}</span>
+                                <span class="review-author-name">${esc(rev.clientName || 'Klientas')}</span>
+                                <span class="review-session-note">${esc(rev.sessionTag || rev.category || (isTfp ? 'TFP fotosesija' : 'Fotosesija'))}</span>
                                 <span class="review-verified-badge">${verifiedText}</span>
                             </div>
                         </div>
                         ${linkHtml}
                     </div>
                 `;
+                const filter = document.querySelector('.review-filter-btn.active')?.getAttribute('data-review-filter') || 'all';
+                if (filter !== 'all' && filter !== (rev.type || 'service')) card.style.display = 'none';
                 container.appendChild(card);
             });
         }
@@ -1316,10 +1316,11 @@
             }
         });
 
+        let reviewsSnapshotReceived = false;
         // Reviews loader (Dual-sync: File + Firestore with approval filtering)
         fetchReviewsList().then(list => {
-            if (list && list.length > 0) {
-                const approved = list.filter(r => r.status === 'published' || (r.status === undefined && r.visible !== false));
+            if (!reviewsSnapshotReceived && list && list.length > 0) {
+                const approved = list.filter(r => r.visible === true);
                 renderReviews(approved);
             }
         });
@@ -1328,44 +1329,36 @@
         try {
             const reviewsCol = query(collection(db, "reviews"), where("visible", "==", true));
             onSnapshot(reviewsCol, (snapshot) => {
-                if (!snapshot.empty) {
-                    const loaded = [];
-                    snapshot.forEach(docSnap => {
-                        const d = { id: docSnap.id, ...docSnap.data() };
-                        // Approval status check: must be published or visible
-                        const isApproved = d.status === 'published' || (d.status === undefined && d.visible !== false);
-                        if (isApproved) {
-                            loaded.push(d);
-                        }
-                    });
-
-                    // Sort client-side safely by date/createdAt descending
-                    loaded.sort((a, b) => {
-                        const timeA = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : new Date(a.createdAt || a.date || 0).getTime();
-                        const timeB = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : new Date(b.createdAt || b.date || 0).getTime();
-                        return timeB - timeA;
-                    });
-
-                    if (loaded.length > 0) {
-                        renderReviews(loaded);
-                        return;
+                reviewsSnapshotReceived = true;
+                const loaded = [];
+                snapshot.forEach(docSnap => {
+                    const d = { id: docSnap.id, ...docSnap.data() };
+                    // Only visible reviews may be displayed.
+                    const isApproved = d.visible === true;
+                    if (isApproved) {
+                        loaded.push(d);
                     }
-                }
-                fetchReviewsList().then(list => {
-                    const approved = (list || []).filter(r => r.status === 'published' || (r.status === undefined && r.visible !== false));
-                    renderReviews(approved);
                 });
+
+                // Sort client-side safely by date/createdAt descending
+                loaded.sort((a, b) => {
+                    const timeA = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : new Date(a.createdAt || a.date || 0).getTime();
+                    const timeB = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : new Date(b.createdAt || b.date || 0).getTime();
+                    return timeB - timeA;
+                });
+
+                renderReviews(loaded);
             }, (err) => {
                 console.warn("Firestore reviews fallback to file:", err);
                 fetchReviewsList().then(list => {
-                    const approved = (list || []).filter(r => r.status === 'published' || (r.status === undefined && r.visible !== false));
+                    const approved = (list || []).filter(r => r.visible === true);
                     renderReviews(approved);
                 });
             });
         } catch (e) {
             console.warn("Reviews init error:", e);
             fetchReviewsList().then(list => {
-                const approved = (list || []).filter(r => r.status === 'published' || (r.status === undefined && r.visible !== false));
+                const approved = (list || []).filter(r => r.visible === true);
                 renderReviews(approved);
             });
         }

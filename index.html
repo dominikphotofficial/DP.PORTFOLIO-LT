@@ -500,6 +500,7 @@
         let showReviewsGlobal = true;
         let currentCategoryFilter = 'all';
         let activeReviewsList = [];
+        let reviewsSnapshotReceived = false;
 
         function escHtml(str) {
             return String(str || '').replace(/[&<>"']/g, m => ({
@@ -622,7 +623,7 @@
         });
 
         fetchReviewsList().then(apiList => {
-            if (Array.isArray(apiList) && apiList.length > 0 && activeReviewsList.length === 0) {
+            if (Array.isArray(apiList) && apiList.length > 0 && !reviewsSnapshotReceived) {
                 activeReviewsList = apiList;
                 renderReviewsGrid();
             }
@@ -631,6 +632,7 @@
         try {
             const q = query(collection(db, "reviews"), where("visible", "==", true));
             onSnapshot(q, (snapshot) => {
+                reviewsSnapshotReceived = true;
                 const items = [];
                 snapshot.forEach(docSnap => items.push({ id: docSnap.id, ...docSnap.data() }));
                 activeReviewsList = items;
