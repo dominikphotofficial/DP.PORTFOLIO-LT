@@ -2322,6 +2322,7 @@
 
         import { db, auth, storage, googleProvider, firebaseConfig, getAuthActionSettings } from './firebase-config.js';
         import { getReviewsVisibility, setReviewsVisibility, subscribeReviewsVisibility, fetchReviewsList, createNewReview, toggleReviewItem, deleteReviewItem } from './reviews-manager.js';
+        import { escapeReviewText as escapeReview, safeReviewLink } from './review-render-utils.js';
         import { collection, query, orderBy, onSnapshot, doc, getDoc, getDocs, where, updateDoc, deleteDoc, addDoc, setDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
         import { signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, onAuthStateChanged, sendPasswordResetEmail, GoogleAuthProvider, updatePassword, updateEmail, verifyBeforeUpdateEmail, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-auth.js";
         import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-storage.js";
@@ -3010,51 +3011,6 @@
         logoutBtn?.addEventListener('click', handleLogout);
         logoutBtnInner?.addEventListener('click', handleLogout);
 
-        // Saugus Auth būsenos valdymas su 2FA apsauga
-        onAuthStateChanged(auth, async (user) => {
-            const btn = document.getElementById('admin-login-email-btn');
-            if (btn) { btn.disabled = false; btn.innerText = 'Prisijungti'; }
-
-            window.updateDiagnosticsUI?.();
-
-            if (user && !user.isAnonymous) {
-                updateSheetsAuthStatus(user);
-                const userEmail = (user.email || "").toLowerCase().trim();
-                const isOwner = isOwnerAccount(userEmail);
-
-                // Saugumo patikra: ar šioje sesijoje atliktas 2FA patvirtinimas?
-                const isGoogleUser = Boolean(user.providerData && user.providerData.some(p => p.providerId === 'google.com'));
-                if (isGoogleUser) {
-                    sessionStorage.setItem('dp_2fa_passed', 'true');
-                }
-
-                const has2FaPassed = sessionStorage.getItem('dp_2fa_passed') === 'true';
-                if (!has2FaPassed) {
-                    const pending2Fa = sessionStorage.getItem('dp_pending_2fa');
-                    if (pending2Fa) {
-                        try {
-                            const pData = JSON.parse(pending2Fa);
-                            if (pData.email === userEmail && Date.now() < pData.expiresAt) {
-                                const container2fa = document.getElementById('auth-2fa-container');
-                                if (container2fa) container2fa.style.display = 'block';
-                                const googleBtn = document.getElementById('admin-login-google-btn');
-                                if (googleBtn) googleBtn.style.display = 'none';
-                                const emailInp = document.getElementById('admin-email');
-                                if (emailInp) emailInp.style.display = 'none';
-                                const passInp = document.getElementById('admin-password');
-                                if (passInp) passInp.style.display = 'none';
-                                const loginBtn = document.getElementById('admin-login-email-btn');
-                                if (loginBtn) loginBtn.style.display = 'none';
-                                const forgotBtn = document.getElementById('admin-forgot-password-btn');
-                                if (forgotBtn) forgotBtn.style.display = 'none';
-                                return;
-                            }
-                        } catch(e) {}
-                    }
-                    // Jei 2FA dar nepatvirtintas, neatidarome valdymo skydo
-                    return;
-                }
-
         async function syncTeamMemberActivation(user, fallbackEmail = '', explicitName = '') {
             if (!user || !user.uid) return { found: false, blocked: false, session: null };
             const userEmail = (user.email || fallbackEmail || '').toLowerCase().trim();
@@ -3140,6 +3096,53 @@
                 }
             };
         }
+
+        // Saugus Auth būsenos valdymas su 2FA apsauga
+        onAuthStateChanged(auth, async (user) => {
+            const btn = document.getElementById('admin-login-email-btn');
+            if (btn) { btn.disabled = false; btn.innerText = 'Prisijungti'; }
+
+            window.updateDiagnosticsUI?.();
+
+            if (user && !user.isAnonymous) {
+                updateSheetsAuthStatus(user);
+                const userEmail = (user.email || "").toLowerCase().trim();
+                const isOwner = isOwnerAccount(userEmail);
+
+                // Saugumo patikra: ar šioje sesijoje atliktas 2FA patvirtinimas?
+                const isGoogleUser = Boolean(user.providerData && user.providerData.some(p => p.providerId === 'google.com'));
+                if (isGoogleUser) {
+                    sessionStorage.setItem('dp_2fa_passed', 'true');
+                }
+
+                const has2FaPassed = sessionStorage.getItem('dp_2fa_passed') === 'true';
+                if (!has2FaPassed) {
+                    const pending2Fa = sessionStorage.getItem('dp_pending_2fa');
+                    if (pending2Fa) {
+                        try {
+                            const pData = JSON.parse(pending2Fa);
+                            if (pData.email === userEmail && Date.now() < pData.expiresAt) {
+                                const container2fa = document.getElementById('auth-2fa-container');
+                                if (container2fa) container2fa.style.display = 'block';
+                                const googleBtn = document.getElementById('admin-login-google-btn');
+                                if (googleBtn) googleBtn.style.display = 'none';
+                                const emailInp = document.getElementById('admin-email');
+                                if (emailInp) emailInp.style.display = 'none';
+                                const passInp = document.getElementById('admin-password');
+                                if (passInp) passInp.style.display = 'none';
+                                const loginBtn = document.getElementById('admin-login-email-btn');
+                                if (loginBtn) loginBtn.style.display = 'none';
+                                const forgotBtn = document.getElementById('admin-forgot-password-btn');
+                                if (forgotBtn) forgotBtn.style.display = 'none';
+                                return;
+                            }
+                        } catch(e) {}
+                    }
+                    // Jei 2FA dar nepatvirtintas, neatidarome valdymo skydo
+                    return;
+                }
+
+
 
                 if (isOwner) {
                     unlockDashboard({
@@ -5663,19 +5666,19 @@
                 const badgeClass = isTfp ? 'review-badge-tfp' : 'review-badge-service';
                 const badgeText = isTfp ? 'TFP Projektas' : 'Mokama Paslauga';
                 const isVisible = data.visible !== false;
-                const starsCount = Math.max(1, Math.min(5, data.rating || 5));
+                const starsCount = Math.max(1, Math.min(5, parseInt(data.rating, 10) || 5));
                 const starsHtml = '★'.repeat(starsCount) + '☆'.repeat(5 - starsCount);
 
                 let linkHtml = '<span style="color:#999;">Nuoroda nenurodyta</span>';
                 if (data.reviewLink && data.reviewLink.trim()) {
-                    const safeUrl = data.reviewLink.trim();
-                    linkHtml = `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="color: var(--accent-light); font-weight: 600; text-decoration: underline;">${safeUrl} ↗</a>`;
+                    const safeUrl = safeReviewLink(data.reviewLink);
+                    if (safeUrl) linkHtml = `<a href="${escapeReview(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--accent-light); font-weight: 600; text-decoration: underline;">${escapeReview(safeUrl)} ↗</a>`;
                 }
 
                 card.innerHTML = `
                     <div class="req-header">
                         <div class="req-client-title">
-                            <strong>${data.clientName || 'Be vardo'}</strong>
+                            <strong>${escapeReview(data.clientName || 'Be vardo')}</strong>
                             <span class="review-badge ${badgeClass}" style="margin-left: 8px;">${badgeText}</span>
                             <span style="color: #C5A880; font-size: 1.15rem; letter-spacing: 2px; margin-left: 8px;">${starsHtml}</span>
                         </div>
@@ -5685,27 +5688,29 @@
                     </div>
                     <div class="req-body" style="grid-template-columns: 1fr;">
                         <div class="req-info-block">
-                            <p><b>Fotosesijos tema / aprašas:</b> ${data.sessionTag || '-'}</p>
+                            <p><b>Fotosesijos tema / aprašas:</b> ${escapeReview(data.sessionTag || '-')}</p>
                             <p><b>Nuoroda į atsiliepimą / profilį (Link):</b> ${linkHtml}</p>
                             <p style="margin-top: 12px; font-style: italic; background: #FAFBFB; padding: 16px 20px; border-radius: 4px; border-left: 3px solid var(--accent-color); font-size: 1.05rem; line-height: 1.7;">
-                                „${data.comment || data.reviewText || ''}“
+                                „${escapeReview(data.comment || data.reviewText || '')}“
                             </p>
                         </div>
                     </div>
                     <div class="req-actions">
-                        <button class="admin-btn-outline" onclick="toggleReviewVisibility('${data.id}', ${isVisible})">
+                        <button class="admin-btn-outline review-toggle">
                             ${isVisible ? 'Paslėpti svetainėje' : 'Rodyti svetainėje'}
                         </button>
-                        <button class="admin-btn-delete" onclick="handleDeleteReview('${data.id}')">Ištrinti</button>
+                        <button class="admin-btn-delete review-delete">Ištrinti</button>
                     </div>
                 `;
+                card.querySelector('.review-toggle').addEventListener('click', () => window.toggleReviewVisibility(data.id, isVisible));
+                card.querySelector('.review-delete').addEventListener('click', () => window.handleDeleteReview(data.id));
                 list.appendChild(card);
             });
         }
 
         async function loadReviews() {
             // First load from local server file for immediate display
-            const fileReviews = await fetchReviewsList();
+            const fileReviews = await fetchReviewsList(true);
             if (fileReviews && fileReviews.length > 0) {
                 renderReviewsListInAdmin(fileReviews);
             }
@@ -5724,12 +5729,12 @@
                     }
                 }, (err) => {
                     console.warn("Firestore reviews fallback to file:", err);
-                    fetchReviewsList().then(renderReviewsListInAdmin);
+                    fetchReviewsList(true).then(renderReviewsListInAdmin);
                 });
                 activeDashboardUnsubs.push(unsub);
             } catch (e) {
                 console.warn("Firestore reviews listener error:", e);
-                fetchReviewsList().then(renderReviewsListInAdmin);
+                fetchReviewsList(true).then(renderReviewsListInAdmin);
             }
         }
 

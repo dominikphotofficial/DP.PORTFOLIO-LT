@@ -716,6 +716,7 @@
 
         import { db, auth, storage } from './firebase-config.js';
         import { subscribeReviewsVisibility, fetchReviewsList } from './reviews-manager.js';
+        import { escapeReviewText as esc, safeReviewLink } from './review-render-utils.js';
         import { collection, addDoc, serverTimestamp, query, where, onSnapshot, doc } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
         import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-storage.js";
         import { buildEmail } from './email-templates.js';
@@ -743,27 +744,25 @@
             list.forEach(rev => {
                 const card = document.createElement('div');
                 card.className = 'review-card fade-in-up';
-                const starsCount = Math.max(1, Math.min(5, rev.rating || 5));
+                const starsCount = Math.max(1, Math.min(5, parseInt(rev.rating, 10) || 5));
                 const starsHtml = '★'.repeat(starsCount) + '☆'.repeat(5 - starsCount);
                 const initials = getInitials(rev.clientName);
 
-                let linkHtml = '';
-                if (rev.reviewLink && rev.reviewLink.trim()) {
-                    linkHtml = `<a href="${rev.reviewLink.trim()}" target="_blank" rel="noopener noreferrer" class="review-link-badge">Atsiliepimo nuoroda ↗</a>`;
-                }
+                const safeUrl = safeReviewLink(rev.reviewLink);
+                const linkHtml = safeUrl ? `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" class="review-link-badge">Atsiliepimo nuoroda ↗</a>` : '';
 
                 card.innerHTML = `
                     <div class="review-top">
                         <span class="review-stars">${starsHtml}</span>
                         <span class="review-badge review-badge-tfp">TFP Projektas</span>
                     </div>
-                    <p class="review-text">„${rev.comment || rev.reviewText || ''}“</p>
+                    <p class="review-text">„${esc(rev.comment || rev.reviewText || '')}“</p>
                     <div class="review-author-block">
                         <div class="review-author-row">
-                            <div class="review-avatar">${initials}</div>
+                            <div class="review-avatar">${esc(initials)}</div>
                             <div class="review-author-info">
-                                <span class="review-author-name">${rev.clientName || 'Modelis'}</span>
-                                <span class="review-session-note">${rev.sessionTag || 'TFP Fotosesija'}</span>
+                                <span class="review-author-name">${esc(rev.clientName || 'Modelis')}</span>
+                                <span class="review-session-note">${esc(rev.sessionTag || 'TFP Fotosesija')}</span>
                                 <span class="review-verified-badge">✓ Patvirtintas modelis</span>
                             </div>
                         </div>
@@ -782,9 +781,11 @@
             }
         });
 
+        let reviewsSnapshotReceived = false;
         // Load reviews from file initially
         fetchReviewsList().then(list => {
-            const tfpOnly = (list || []).filter(r => r.visible !== false && (r.type === 'tfp' || !r.type));
+            if (reviewsSnapshotReceived) return;
+            const tfpOnly = (list || []).filter(r => r.visible === true && (r.type === 'tfp' || !r.type));
             renderTfpReviews(tfpOnly);
         });
 
@@ -792,39 +793,31 @@
         try {
             const q = query(collection(db, "reviews"), where("visible", "==", true));
             onSnapshot(q, (snapshot) => {
-                if (!snapshot.empty) {
-                    const loaded = [];
-                    snapshot.forEach(docSnap => {
-                        const d = docSnap.data();
-                        if (d.visible !== false && (d.type === 'tfp' || !d.type)) {
-                            loaded.push(d);
-                        }
-                    });
-                    loaded.sort((a, b) => {
-                        const tA = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : new Date(a.createdAt || a.date || 0).getTime();
-                        const tB = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : new Date(b.createdAt || b.date || 0).getTime();
-                        return (isNaN(tB) ? 0 : tB) - (isNaN(tA) ? 0 : tA);
-                    });
-                    if (loaded.length > 0) {
-                        renderTfpReviews(loaded);
-                        return;
+                reviewsSnapshotReceived = true;
+                const loaded = [];
+                snapshot.forEach(docSnap => {
+                    const d = docSnap.data();
+                    if (d.visible !== false && (d.type === 'tfp' || !d.type)) {
+                        loaded.push(d);
                     }
-                }
-                fetchReviewsList().then(list => {
-                    const tfpOnly = (list || []).filter(r => r.visible !== false && (r.type === 'tfp' || !r.type));
-                    renderTfpReviews(tfpOnly);
                 });
+                loaded.sort((a, b) => {
+                    const tA = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : new Date(a.createdAt || a.date || 0).getTime();
+                    const tB = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : new Date(b.createdAt || b.date || 0).getTime();
+                    return (isNaN(tB) ? 0 : tB) - (isNaN(tA) ? 0 : tA);
+                });
+                renderTfpReviews(loaded);
             }, (err) => {
                 console.warn("Firestore reviews fallback to file:", err);
                 fetchReviewsList().then(list => {
-                    const tfpOnly = (list || []).filter(r => r.visible !== false && (r.type === 'tfp' || !r.type));
+                    const tfpOnly = (list || []).filter(r => r.visible === true && (r.type === 'tfp' || !r.type));
                     renderTfpReviews(tfpOnly);
                 });
             });
         } catch(e) {
             console.warn("Reviews init error:", e);
             fetchReviewsList().then(list => {
-                const tfpOnly = (list || []).filter(r => r.visible !== false && (r.type === 'tfp' || !r.type));
+                const tfpOnly = (list || []).filter(r => r.visible === true && (r.type === 'tfp' || !r.type));
                 renderTfpReviews(tfpOnly);
             });
         }
