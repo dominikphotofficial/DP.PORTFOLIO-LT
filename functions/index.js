@@ -6,7 +6,8 @@ const database='ai-studio-dpportfoliolt-0d398e5b-e665-43c2-8ab2-94507a3cbbce';
 const kinds={service_requests:'Mokamos fotosesijos užklausa',tfp_requests:'TFP paraiška',contact_messages:'Žinutė'};
 for(const [collection,title] of Object.entries(kinds)){
     exports[collection.replaceAll('_','')+'Received']=onDocumentCreated({document:collection+'/{id}',database,retry:true},async event=>{
-        const queue=getFirestore(database).collection('mail');
+        // Trigger Email may listen on the default database while bookings use a named one.
+        const queue=getFirestore(collection === 'tfp_requests' && process.env.TFP_MAIL_DATABASE_ID || database).collection('mail');
         if(collection==='tfp_requests'){
             try {
                 await queue.doc('owner_'+collection+'_'+event.params.id).create({

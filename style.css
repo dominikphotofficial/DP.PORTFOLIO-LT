@@ -2712,3 +2712,13 @@ main .section-heading-group {
 
 .hero-booking-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem;pointer-events:auto}
 .hero-booking-links .btn-secondary{background:var(--bg);color:var(--text)}
+
+.review-card{border-radius:14px;background:linear-gradient(155deg,var(--bg),#f7f4ee);box-shadow:0 4px 16px #3528130d}
+.review-text{line-height:1.65}
+.hero-descriptors{color:#fff}
+@media (prefers-reduced-motion:no-preference){
+ @supports (background-clip:text){
+ .hero-descriptors{background:linear-gradient(100deg,#fff 30%,#e9c28c 50%,#fff 70%);background-size:220% auto;background-clip:text;color:transparent;animation:hero-light 7s ease-in-out infinite alternate}
+ @keyframes hero-light{to{background-position:100% center}}
+ }
+}

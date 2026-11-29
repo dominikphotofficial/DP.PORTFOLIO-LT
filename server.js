@@ -340,7 +340,7 @@ app.get(['/reviews.json', '/reviews-visibility.json'], (req, res) => res.sendSta
 app.use((req,res,next)=>{
     let asset;
     try { asset=decodeURIComponent(req.path); } catch {return res.sendStatus(400);}
-    if (asset==='/' || /^\/[a-z0-9-]+$/.test(asset) || asset==='/firebase-applet-config.json' || /^\/(?:[a-z0-9-]+\.(?:html|css|js)|albums\/[a-z0-9-]+\.html|portfolio-fields\.json|robots\.txt|sitemap\.xml)$/.test(asset)) return next();
+    if (asset==='/' || asset==='/assets/dominik-portretas.jpg' || /^\/[a-z0-9-]+$/.test(asset) || asset==='/firebase-applet-config.json' || /^\/(?:[a-z0-9-]+\.(?:html|css|js)|albums\/[a-z0-9-]+\.html|portfolio-fields\.json|robots\.txt|sitemap\.xml)$/.test(asset)) return next();
     return res.sendStatus(404);
 });
 app.use(express.static(__dirname, {

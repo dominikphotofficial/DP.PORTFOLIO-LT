@@ -770,14 +770,18 @@
             .vmi-journal-doc tr { page-break-inside: avoid !important; break-inside: avoid !important; }
             [contenteditable="true"] { border-bottom: none !important; background: transparent !important; outline: none !important; }
         }
-    #content-tab details{border-bottom:1px solid var(--border);padding:.5rem 0} #content-tab summary{cursor:pointer;min-height:44px;padding:.75rem;font-weight:600}
-    .content-editor {display:grid;gap:12px;max-width:44rem;margin:1rem 0 2rem}.content-editor label {display:grid;gap:4px}.content-editor select,.content-editor textarea,.content-editor input:not([type=checkbox]){width:100%;min-width:0}.content-editor button,#photo-list button{padding:10px;min-height:44px}
 @media screen and (max-width:768px){.admin-container button,.modal-overlay button{min-height:44px}.doc-preview-tabs,.quick-tool-item,.quick-tool-item>div,.req-actions,.doc-preview-header{flex-wrap:wrap}.doc-a4-sheet{min-width:0}.req-body>*,.admin-container select,.admin-container input,.modal-content{min-width:0;max-width:100%;box-sizing:border-box}.admin-container,.modal-content{overflow-wrap:anywhere}.admin-container .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media screen and (max-width:768px) {
 .tab-content :is(.vmi-table,.audit-log-table,.sheets-table),.tab-content :is(.vmi-table,.audit-log-table,.sheets-table) :is(tbody,tr,td){display:block;width:100%!important;min-width:0!important;box-sizing:border-box;white-space:normal!important}
 .tab-content :is(.vmi-table,.audit-log-table,.sheets-table) thead{display:none}
 .tab-content :is(.vmi-table,.audit-log-table,.sheets-table) td::before{content:attr(data-label);display:block;font-weight:bold}
 }.doc-preview-header #ready-pdf{color:#fff;padding:12px;border:1px solid currentColor}
+@media (max-width:768px){
+ .admin-container .tabs.mobile-open{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-container .tab-btn{padding:8px;font-size:.82rem}
+ .request-card,.stat-box,.admin-header-bar{padding:12px}
+ .admin-container .filter-pills{gap:4px}
+}
 </style>
 </head>
 <body>
@@ -1141,7 +1145,6 @@
         </div>
 
         <div class="tabs" id="admin-tabs-nav">
-            <button class="tab-btn" data-tab="content" onclick="switchTab('content')">Svetainės turinys</button>
             <button class="tab-btn active" id="tab-btn-tfp" data-tab="tfp" onclick="switchTab('tfp')">TFP Užklausos <span id="badge-tfp" style="display:none; background:#E08700; color:#fff; padding:2px 7px; border-radius:var(--radius); font-size:0.75rem; margin-left:4px;">0</span></button>
             <button class="tab-btn" id="tab-btn-services" data-tab="services" onclick="switchTab('services')">Mokamos Paslaugos <span id="badge-services" style="display:none; background:#E08700; color:#fff; padding:2px 7px; border-radius:var(--radius); font-size:0.75rem; margin-left:4px;">0</span></button>
             <button class="tab-btn" id="tab-btn-contacts" data-tab="contacts" onclick="switchTab('contacts')">Žinutės (Kontaktai) <span id="badge-contacts" style="display:none; background:var(--accent-color); color:#fff; padding:2px 7px; border-radius:var(--radius); font-size:0.75rem; margin-left:4px;">0</span></button>
@@ -1153,17 +1156,6 @@
             <button class="tab-btn" id="tab-btn-profile" data-tab="profile" onclick="switchTab('profile')">Profilis &amp; 2FA</button>
         </div>
 
-        <section id="content-tab" class="tab-content">
-          <h2>Svetainės turinys</h2><details open><summary>Tekstai ir kainos</summary><div class="content-editor">
-          <label>Puslapis arba albumas<select id="content-page"></select></label>
-          <label>Tekstas arba kaina<select id="content-field"></select></label>
-          <label>Nauja reikšmė<textarea id="content-value" maxlength="4000" rows="4"></textarea></label>
-          <button id="save-copy">Išsaugoti ir skelbti</button></div>
-          </details><details><summary>Autoriniai albumai</summary><div class="content-editor"><label>Albumas<select id="manage-album"><option value="">Naujas albumas</option></select></label><label>Pavadinimas<input id="album-name" maxlength="100"></label><button id="album-save">Išsaugoti albumą</button><button id="album-delete">Ištrinti tuščią albumą</button></div></details><details><summary>Portretai ir paslaugų pavyzdžiai</summary><form class="content-editor" id="photo-form">
-          <label>Paslauga, puslapis arba albumas<select id="photo-album"></select></label><label>Nuotrauka<input required id="photo-file" type="file" accept="image/*"></label>
-          <label>Aprašymas<input id="photo-caption" required maxlength="200"></label><label><input id="photo-consent" type="checkbox"> Sutikimas gautas</label>
-          <button id="photo-save">Išsaugoti paslėptą nuotrauką</button></form><label id="horse-setting" hidden><input id="horse-visible" type="checkbox"> Rodyti pradinį žirgo portretą šiame puslapyje</label> <button type="button" class="admin-btn" id="horse-draft">Pridėti ankstesnį žirgo su žmonėmis kadrą (paslėptą)</button><div id="photo-list"></div></details><p role="status" id="content-status"></p>
-        </section>
         <div id="tfp-tab" class="tab-content active">
             <!-- TFP Search & Filter Bar -->
             <div class="admin-filter-toolbar">
@@ -2129,9 +2121,9 @@
             <textarea id="modal-text" class="admin-select" style="height: 150px; margin-bottom: 20px; line-height: 1.6;"></textarea>
 
             <div id="modal-link-container" class="modal-section-box" style="display: none;">
-                <label class="field-label">Wfolio albumo nuoroda (Galerija klientui)</label>
+                <label class="field-label">Privačios kliento galerijos nuoroda</label>
                 <input type="url" id="modal-gallery-link" class="admin-select" placeholder="https://..." style="margin-bottom: 5px;">
-                <span style="font-size: 13px; color: #666;">Ši nuoroda laiške pavirs į mygtuką „Atidaryti Wfolio galeriją“.</span>
+                <span style="font-size: 13px; color: #666;">Ši nuoroda laiške pavirs į mygtuką „Atidaryti galeriją“.</span>
             </div>
 
             <div id="modal-receipt-container" class="modal-section-box" style="display: none;">
@@ -4257,9 +4249,11 @@
 
                     <div class="req-body">
                         <div class="req-info-block">
+                            <p><b>Nuotraukų viešinimas:</b> ${data.publicationConsent === true ? 'Leidžiama' : data.publicationConsent === false ? 'Neleidžiama' : 'Leidimas negautas'}</p>
+                            ${isOwnerAccount(auth.currentUser?.email || '') ? `<button type="button" class="admin-btn-outline" data-gallery-order="${data.id}" data-gallery-kind="tfp_requests">Sukurti nuorodą iš nuotraukų</button>` : ''}
                             <p><b>Fotosesijos idėja:</b> ${data.idea || '-'}</p>
                             <p><b>Papildoma informacija / Nuorodos:</b> ${formatLinks(data.extra_info)}</p>
-                            ${data.galleryUrl ? `<p style="margin-top:10px;"><a href="${data.galleryUrl}" target="_blank" style="color:var(--accent-color); font-weight:600; text-decoration:underline;">Išsiųsta galerijos nuoroda</a></p>` : ''}
+                            ${data.galleryUrl ? `<p style="margin-top:10px;"><a href="${data.galleryUrl}" target="_blank" style="color:var(--accent-color); font-weight:600; text-decoration:underline;">Kliento galerijos nuoroda</a></p>` : ''}
                         </div>
                         <div>
                             <label class="field-label">Data ir laikas (24h formatas)</label>
@@ -4509,12 +4503,14 @@
 
                     <div class="req-body">
                         <div class="req-info-block">
+                            <p><b>Nuotraukų viešinimas:</b> ${data.publicationConsent === true ? 'Leidžiama' : data.publicationConsent === false ? 'Neleidžiama' : 'Leidimas negautas'}</p>
+                            ${isOwnerAccount(auth.currentUser?.email || '') ? `<button type="button" class="admin-btn-outline" data-gallery-order="${data.id}" data-gallery-kind="service_requests">Sukurti nuorodą iš nuotraukų</button>` : ''}
                             <p><b>Paslauga:</b> <span style="font-weight:600; color:var(--accent-color);">${data.serviceName}</span></p>
                             <p><b>Finansai:</b> Bendra: <b>${data.finalPrice} €</b> | Avansas (50%): <b style="color:var(--accent-color);">${data.depositAmount} €</b> | Likutis: <b>${data.remainingAmount} €</b></p>
                             <p><b>Apmokėjimas:</b> <span style="background:rgba(17,57,57,0.06); padding:2px 8px; border-radius:3px; font-weight:600;">${data.paymentMethod || 'Bank Transfer'}</span></p>
                             <p><b>Lūkesčiai / Aprašas:</b> ${formatLinks(data.additionalInformation)}</p>
                             ${data.receiptUrl ? `<p style="margin-top:10px;"><a href="${data.receiptUrl}" target="_blank" style="color:#2E7D32; font-weight:600; text-decoration:underline;">Prisegtas išsiųstas kvitas (peržiūrėti)</a></p>` : ''}
-                            ${data.galleryUrl ? `<p><a href="${data.galleryUrl}" target="_blank" style="color:var(--accent-color); font-weight:600; text-decoration:underline;">Išsiųsta galerijos nuoroda</a></p>` : ''}
+                            ${data.galleryUrl ? `<p><a href="${data.galleryUrl}" target="_blank" style="color:var(--accent-color); font-weight:600; text-decoration:underline;">Kliento galerijos nuoroda</a></p>` : ''}
                         </div>
                         <div>
                             <label class="field-label">Data ir laikas (24h formatas)</label>
@@ -8161,7 +8157,7 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
                         <div style="padding-left: 8px; line-height: 1.46;">
                             ${isTfp ? `
                             2.1. Ši sutartis vykdoma <strong>TFP (Time For Print) principu</strong> – piniginis atlygis nėra mokamas (0,00 €). Abi Šalys investuoja savo laiką, įgūdžius ir kūrybą.<br>
-                            2.2. Už atliktą modelio darbą Fotografas neatlygintinai perduoda Modeliui skaitmenines nuotraukas, o Modelis suteikia Fotografui teisę naudoti nuotraukas reprezentaciniais tikslais.<br>
+                            2.2. Už atliktą modelio darbą Fotografas neatlygintinai perduoda Modeliui skaitmenines nuotraukas.<br>
                             2.3. Modelis įsipareigoja atvykti į fotosesiją laiku, pasirengęs suderintą aprangą bei įvaizdį.
                             ` : `
                             2.1. Bendra fotosesijos kaina – <strong><span id="ctr-price-val">${finalPrice.toFixed(2)} €</span></strong> (<span id="ctr-words-val">${numberToLithuanianWords(finalPrice)}</span>).<br>
@@ -8175,7 +8171,7 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
                         <strong style="color: #000000; text-transform: uppercase; font-size: 8.1pt; display: block; margin-bottom: 3px;">3. NUOTRAUKŲ ATIDAVIMO TERMINAI</strong>
                         <div style="padding-left: 8px; line-height: 1.46;">
                             3.1. Fotografas paruošia ir perduoda retušuotas nuotraukas per <strong>7–14 darbo dienų</strong> nuo fotosesijos dienos.<br>
-                            3.2. ${isTfp ? 'Modelis' : 'Užsakovas'} gauna privačią nuorodą į „Wfolio“ galeriją (saugoma 6 mėn.). Neapdoroti „RAW“ failai nėra perduodami.
+                            3.2. ${isTfp ? 'Modelis' : 'Užsakovas'} gauna privačią nuorodą į nuotraukų galeriją (saugoma 6 mėn.). Neapdoroti „RAW“ failai nėra perduodami.
                         </div>
                     </div>
 
@@ -8183,13 +8179,13 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
                         <strong style="color: #000000; text-transform: uppercase; font-size: 8.1pt; display: block; margin-bottom: 3px;">4. ${isTfp ? 'MODEL RELEASE & AUTORINĖS TEISĖS' : 'AUTORINĖS TEISĖS IR PRIVATUMAS'}</strong>
                         <div style="padding-left: 8px; line-height: 1.46;">
                             ${isTfp ? `
-                            4.1. Modelis suteikia Fotografui neatšaukiamą teisę naudoti sukurtas nuotraukas Fotografo profesiniame portfolio, interneto svetainėje, parodose bei socialiniuose tinkluose (@dominikphotofficial).<br>
+                            4.1. Nuotraukų publikavimas fotografo portfolio ir socialiniuose tinkluose: ${data.publicationConsent === true ? 'Leidžiama' : data.publicationConsent === false ? 'Neleidžiama' : 'Leidimas negautas'}.<br>
                             4.2. Modelis turi teisę naudoti nuotraukas savo asmeniniam portfolio ir socialiniams tinklams, pažymėdamas autorių: <em>Foto: @dominikphotofficial</em>.<br>
                             4.3. Nuotraukų perleidimas tretiesiems komerciniams asmenims be raštiško Fotografo sutikimo yra draudžiamas.
                             ` : `
                             4.1. Turtinės ir neturtinės autorinės teisės į sukurtas fotografijas priklauso Fotografui pagal LR Autorių teisių ir gretutinių teisių įstatymą.<br>
                             4.2. Užsakovas įgyja teisę naudoti nuotraukas asmeniniais nekomerciniais tikslais (spausdinimui, asmeniniams socialiniams tinklams).<br>
-                            4.3. Užsakovas patvirtina sutikimą, kad atrinktos nuotraukos būtų publikuojamos Fotografo profesiniame portfolio (@dominikphotofficial).
+                            4.3. Nuotraukų publikavimas fotografo portfolio ir socialiniuose tinkluose: ${data.publicationConsent === true ? 'Leidžiama' : data.publicationConsent === false ? 'Neleidžiama' : 'Leidimas negautas'}.
                             `}
                         </div>
                     </div>
@@ -8266,6 +8262,7 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
             const tfpContractData = {
                 id: item.id,
                 isTfp: true,
+                publicationConsent: item?.publicationConsent,
                 clientName: item.name || 'Modelis',
                 clientEmail: item.email || '',
                 clientPhone: item.phone || '',
@@ -8296,6 +8293,7 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
                 docData = {
                     id: pendingEmailData.id,
                     isTfp: true,
+                publicationConsent: item?.publicationConsent,
                     clientName: item?.name || 'Modelis',
                     clientEmail: pendingEmailData.email || item?.email || '',
                     clientPhone: item?.phone || '',
@@ -8450,5 +8448,5 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
         };
     </script>
     <script src="script.js"></script>
-<script type="module" src="./portfolio-admin.js"></script></body>
+<script type="module" src="./client-gallery-admin.js"></script></body>
 </html>

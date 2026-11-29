@@ -552,7 +552,7 @@
                         <div class="form-row-2">
                             <div class="input-group">
                                 <label class="input-label" for="datetime-picker">Pageidaujama data ir laikas *</label>
-                                <input type="text" id="datetime-picker" name="date_time" class="form-control" placeholder="Pasirinkite..." required readonly style="cursor: pointer; background-color: #fff;">
+                                <input type="datetime-local" id="datetime-picker" name="date_time" class="form-control" placeholder="Pasirinkite..." required style="cursor: pointer; background-color: #fff;">
                             </div>
                             <div class="input-group">
                                 <label class="input-label" for="tfp-location">Pageidaujama vieta *</label>
@@ -592,7 +592,7 @@
                                 </button>
                             </div>
                             <p class="tfp-contract-desc">
-                                TFP (Time For Print) bendradarbiavimas vykdomas abipusiu kūrybiniu pagrindu: modelis gauna profesionaliai retušuotas didelės raiškos nuotraukas (Wfolio privačioje galerijoje per 7–14 d.d.), o fotografas įgyja teisę naudoti nuotraukas savo profesiniame portfolio.
+                                TFP (Time For Print) bendradarbiavimas vykdomas abipusiu kūrybiniu pagrindu: modelis gauna profesionaliai retušuotas didelės raiškos nuotraukas (Wfolio privačioje galerijoje per 7–14 d.d.); nuotraukos viešinamos tik gavus atskirą leidimą.
                             </p>
                             <label class="tfp-contract-check">
                                 <input type="checkbox" id="tfp-contract-agree" name="contract_agreed" required>
@@ -600,6 +600,8 @@
                             </label>
                         </div>
 
+                        <label class="input-label" for="publication-consent">Ar leidžiate skelbti atrinktas nuotraukas fotografo portfolio ir socialiniuose tinkluose?</label>
+                        <select class="form-control" id="publication-consent" required><option value="">Pasirinkite</option><option value="no">Ne, nuotraukos privačios</option><option value="yes">Taip, leidžiu</option></select>
                         <button type="submit" disabled id="submit-btn" class="submit-tfp-btn">
                             <span>Siųsti Registraciją</span>
                         </button>
@@ -689,7 +691,7 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            flatpickr("#datetime-picker", { 
+            if (window.flatpickr) flatpickr("#datetime-picker", {
                 enableTime: true, 
                 dateFormat: "Y-m-d H:i", 
                 minDate: "today", 
@@ -878,6 +880,7 @@
                 let socialLink = tgMatch ? `https://t.me/${tgMatch[1]}` : socialVal;
 
                 const requestData = {
+                    publicationConsent: document.getElementById('publication-consent').value === 'yes',
                     name: document.getElementById('tfp-name').value.trim(),
                     email: document.getElementById('tfp-email').value.trim(),
                     instagram: socialVal,
@@ -968,7 +971,7 @@
             <p style="margin: 0 0 var(--sp-3); color: var(--text-muted);">
                 &bull; Turtinės ir neturtinės autorinės teisės į sukurtas fotografijas priklauso fotografui Dominik Šuškevič.<br>
                 &bull; Modelis gauna neterminuotą teisę naudoti nuotraukas asmeniniais nekomerciniais tikslais (asmeniniams socialiniams tinklams, asmeniniam modelio portfolio), žymint fotografą: <strong>@dominikphotofficial</strong>.<br>
-                &bull; Fotografas įgyja teisę publikuoti nuotraukas savo profesiniame portfolio, parodose ir socialiniuose tinkluose.<br>
+                &bull; Fotografas gali skelbti atrinktas nuotraukas savo portfolio ir socialiniuose tinkluose tik jei modelis anketoje pasirinko „Taip, leidžiu“.<br>
                 &bull; Nei viena šalis neturi teisės parduoti nuotraukų tretiesiems asmenims ar fotobankams (Stock) be atskiro raštiško susitarimo.
             </p>
 
