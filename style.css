@@ -1345,8 +1345,7 @@ a:focus-visible {
   transition: transform 900ms var(--ease), opacity 600ms var(--ease), clip-path 900ms var(--ease);
 }
 
-.album-card.fade-in-up:not(.visible) .album-card-media img,
-.album-card.reveal:not(.visible) .album-card-media img {
+.album-card.reveal-pending:not(:focus-within) .album-card-media img {
   clip-path: inset(100% 0 0 0);
   transform: scale(1.06);
 }
@@ -2619,16 +2618,16 @@ footer {
 }
 
 .fade-in-up,
-.reveal {
-  opacity: 0;
-  transform: translateY(16px);
+.reveal,
+main .page-section,
+main .card-surface,
+main .section-heading-group {
   transition: opacity 600ms var(--ease), transform 600ms var(--ease);
 }
 
-.fade-in-up.visible,
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
+.reveal-pending:not(:focus-within) {
+  opacity: 0;
+  transform: translateY(16px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2663,13 +2662,12 @@ footer {
   .mobile-nav .nav-link:hover {
     transform: none !important;
   }
-  .album-card.fade-in-up:not(.visible) .album-card-media img,
-  .album-card.reveal:not(.visible) .album-card-media img {
+  .album-card.reveal-pending:not(:focus-within) .album-card-media img {
     clip-path: none !important;
     transform: none !important;
   }
-  .fade-in-up,
-  .reveal {
+  .reveal-pending:not(:focus-within) {
+    opacity: 1;
     transform: none !important;
     transition: opacity 180ms ease !important;
     transition-delay: 0ms !important;
