@@ -3,7 +3,6 @@ import path from 'path';
 import fs from 'fs';
 import https from 'https';
 import { fileURLToPath } from 'url';
-import { buildEmail } from './email-templates.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -138,7 +137,7 @@ app.post('/api/reviews-visibility', async (req, res) => {
 app.get('/api/reviews', async (req, res) => {
     const reviews = readJsonFile(REVIEWS_FILE, []);
     const isAdmin = await hasReviewPermission(req, 'Atsiliepimai');
-    res.json(isAdmin ? reviews : reviews.filter(review => review.visible === true).map(({ token, ...review }) => review));
+    res.json(isAdmin ? reviews : reviews.filter(review => review.visible === true).map(({ token, orderId, ...review }) => review));
 });
 
 const FIREBASE_CONFIG_FILE = path.join(__dirname, 'firebase-applet-config.json');
@@ -252,6 +251,7 @@ app.patch('/api/reviews/:id', async (req, res) => {
     const { id } = req.params;
     const index = reviews.findIndex(r => r.id === id);
     if (index !== -1) {
+        if (['service','tfp'].includes(req.body.type)) reviews[index].type=req.body.type;
         if (typeof req.body.visible === 'boolean') {
             reviews[index].visible = req.body.visible;
         }
@@ -274,49 +274,6 @@ app.delete('/api/reviews/:id', async (req, res) => {
 // -----------------------------------------------------------------------------
 // Private Booking Confirmation Email Builder (uses server-side env payment vars)
 // -----------------------------------------------------------------------------
-app.post('/api/booking-confirmation-email', (req, res) => {
-    try {
-        const body = req.body || {};
-        const name = String(body.name || body.clientName || '').trim();
-        const email = String(body.email || '').trim();
-        if (!name || !email) {
-            return res.status(400).json({ success: false, error: 'Trūksta kliento vardo arba el. pašto' });
-        }
-
-        const templateType = body.templateType === 'ServiceConfirmed' ? 'ServiceConfirmed' : 'ServiceNew';
-        const lang = ['lt', 'en', 'ru'].includes(body.lang) ? body.lang : 'lt';
-
-        const paymentDetails = {
-            recipient: process.env.PAYMENT_RECIPIENT || '',
-            iban: process.env.PAYMENT_IBAN || '',
-            bank: process.env.PAYMENT_BANK || '',
-            paypal: process.env.PAYMENT_PAYPAL || ''
-        };
-
-        const built = buildEmail(templateType, lang, {
-            name,
-            serviceName: body.serviceName || '',
-            finalPrice: body.finalPrice,
-            depositAmount: body.depositAmount,
-            remainingAmount: body.remainingAmount,
-            paymentMethod: body.paymentMethod || 'Bank Transfer',
-            date_time: body.date_time || '',
-            location: body.location || '',
-            paymentDetails
-        });
-
-        return res.json({
-            success: true,
-            subject: built.subject,
-            text: built.text,
-            html: built.html
-        });
-    } catch (error) {
-        console.error('Error building booking confirmation email:', error);
-        return res.status(500).json({ success: false, error: 'Nepavyko paruošti el. laiško šablono' });
-    }
-});
-
 // API 404 handler - prevents returning HTML for API requests
 app.use('/api', (req, res) => {
     res.status(404).json({ success: false, error: `API maršrutas nerastas: ${req.method} ${req.originalUrl}` });
@@ -360,6 +317,7 @@ app.get(['/albums/:slug', '/album/:slug'], (req, res, next) => {
     let slug = req.params.slug;
     if (slug.endsWith('.html')) slug = slug.slice(0, -5);
 
+    if (!/^[a-z0-9-]+$/i.test(slug)) return next();
     const albumFile = path.join(__dirname, 'albums', `${slug}.html`);
     if (fs.existsSync(albumFile)) {
         return res.sendFile(albumFile);
@@ -379,6 +337,12 @@ app.get(['/albums/:slug', '/album/:slug'], (req, res, next) => {
 app.get(['/reviews.json', '/reviews-visibility.json'], (req, res) => res.sendStatus(404));
 
 // Serve static files with html extension support
+app.use((req,res,next)=>{
+    let asset;
+    try { asset=decodeURIComponent(req.path); } catch {return res.sendStatus(400);}
+    if (asset==='/' || /^\/[a-z0-9-]+$/.test(asset) || asset==='/firebase-applet-config.json' || /^\/(?:[a-z0-9-]+\.(?:html|css|js)|albums\/[a-z0-9-]+\.html|portfolio-fields\.json|robots\.txt|sitemap\.xml)$/.test(asset)) return next();
+    return res.sendStatus(404);
+});
 app.use(express.static(__dirname, {
     extensions: ['html', 'htm']
 }));
