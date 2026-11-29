@@ -15,7 +15,6 @@ export const firebaseConfig = {
     firestoreDatabaseId: "ai-studio-dpportfoliolt-0d398e5b-e665-43c2-8ab2-94507a3cbbce",
     storageBucket: "tfp-form.firebasestorage.app",
     messagingSenderId: "542082314917",
-    measurementId: typeof window !== 'undefined' && window.GA4_MEASUREMENT_ID ? window.GA4_MEASUREMENT_ID : "G-XXXXXXXXXX",
     oAuthClientId: "542082314917-9d8eo0mal6muoob48g1mi494ce4gcupp.apps.googleusercontent.com"
 };
 

@@ -126,7 +126,7 @@ Every album page applies two classes to `<body>`: `has-hero` plus one of four `.
 | `.series-horses` | `#8b5e3c` | `#f5efe6` | `albums/zeimenos-zirgai.html` |
 | `.series-portraits` | `#1a1a1a` | `#f4f4f4` | `albums/cirkliskis.html`, `albums/petrausku-namai.html`, `albums/rundale.html`, `albums/valdovu-rumai.html`, `albums/winter.html`, `albums/winter-cirkliskis.html`, `albums/winter-sventa.html` |
 | `.series-nature` | `#2f6b64` | `#eef4f2` | `albums/azuolynas.html`, `albums/azuolyno-parkas.html`, `albums/baltoji-kiele.html`, `albums/gandras.html`, `albums/geles.html`, `albums/sirvetos-parkas.html`, `albums/sventa.html`, `albums/vdu-sodas.html` |
-| `.series-urban` | `#3d4f66` | `#eef1f5` | `albums/autoshow-kaunas-09-05.html`, `albums/bmw-e36.html`, `albums/car-meet-2026-05-26.html`, `albums/car-meet-kaunas.html`, `albums/moletu-observatorija.html`, `albums/noka.html` |
+| `.series-urban` | `#3d4f66` | `#eef1f5` | `albums/autoshow-kaunas-09-05.html`, `albums/bmw-e36.html`, `albums/car-meet-2026-05-26.html`, `albums/moletu-observatorija.html`, `albums/noka.html` |
 
 ---
 
@@ -294,9 +294,9 @@ Mobile-first architecture with `html, body { overflow-x: hidden; overflow-wrap: 
 
 ### Core Stylesheet & Client Scripts
 - `/style.css` — Master stylesheet containing all design tokens and component rules.
-- `/script.js` — Global scroll behavior, transparent hero header toggle (`80px`), 6s hero slideshow & progress bars, drawer menu toggle, `IntersectionObserver` stagger reveals, lazy image fade-in, lightbox viewer & preloading, `200ms` page transitions, Cookiebot production gate, and Firebase Auth diagnostics.
+- `/script.js` — Global scroll behavior, transparent hero header toggle (`80px`), 6s hero slideshow & progress bars, drawer menu toggle, `IntersectionObserver` stagger reveals, lazy image fade-in, lightbox viewer & preloading, `200ms` page transitions, and Firebase Auth diagnostics.
 - `/album-footer.js` — Fallback footer injector synced to the 2-column `.footer-minimal` structure (`frozen-time.html` / `/albums/*`).
-- `/analytics.js`, `/firebase-config.js`, `/google-sheets-service.js`, `/reviews-manager.js`, `/email-templates.js`, `/server.js` — Application backend, Firebase integration, analytics, email templates, and review modules.
+- `/firebase-config.js`, `/google-sheets-service.js`, `/reviews-manager.js`, `/email-templates.js`, `/server.js` — Application backend, Firebase integration, email templates, and review modules.
 
 ### Root HTML Pages (link `href="style.css"` and `src="script.js"`)
 - `/index.html` (`<body class="has-hero">`) — Home hero slideshow, TFP Booking block, Services & Žeimenos Žirgai boards, staggered albums showcase.
@@ -313,7 +313,7 @@ Mobile-first architecture with `html, body { overflow-x: hidden; overflow-wrap: 
 
 ### Album Pages in `/albums/` (link `href="../style.css"` and `src="../script.js"`)
 All 22 files in `/albums/` use `<body class="has-hero series-*">` with `../` relative navigation paths:
-- `albums/autoshow-kaunas-09-05.html`, `albums/azuolynas.html`, `albums/azuolyno-parkas.html`, `albums/baltoji-kiele.html`, `albums/bmw-e36.html`, `albums/car-meet-2026-05-26.html`, `albums/car-meet-kaunas.html`, `albums/cirkliskis.html`, `albums/gandras.html`, `albums/geles.html`, `albums/moletu-observatorija.html`, `albums/noka.html`, `albums/petrausku-namai.html`, `albums/rundale.html`, `albums/sirvetos-parkas.html`, `albums/sventa.html`, `albums/valdovu-rumai.html`, `albums/vdu-sodas.html`, `albums/winter.html`, `albums/winter-cirkliskis.html`, `albums/winter-sventa.html`, `albums/zeimenos-zirgai.html`.
+- `albums/autoshow-kaunas-09-05.html`, `albums/azuolynas.html`, `albums/azuolyno-parkas.html`, `albums/baltoji-kiele.html`, `albums/bmw-e36.html`, `albums/car-meet-2026-05-26.html`, `albums/cirkliskis.html`, `albums/gandras.html`, `albums/geles.html`, `albums/moletu-observatorija.html`, `albums/noka.html`, `albums/petrausku-namai.html`, `albums/rundale.html`, `albums/sirvetos-parkas.html`, `albums/sventa.html`, `albums/valdovu-rumai.html`, `albums/vdu-sodas.html`, `albums/winter.html`, `albums/winter-cirkliskis.html`, `albums/winter-sventa.html`, `albums/zeimenos-zirgai.html`.
 
 *(Note: `albums/sirvetos-parkas.html` and `albums/vdu-sodas.html` reference `../script.js` directly.)*
 

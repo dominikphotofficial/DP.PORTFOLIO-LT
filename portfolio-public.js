@@ -26,6 +26,10 @@ getDocs(query(collection(db,'portfolio_content'),where(documentId(),'>=',page+'-
     }
 }).catch(() => {});
 
+const horse=document.querySelector('[data-horse-sample]');
+if(horse)onSnapshot(doc(db,'portfolio_content',page+'-horse-sample'),snap=>{
+    horse.hidden=(snap.metadata.fromCache && !snap.exists()) || snap.data()?.text==='hidden';
+},()=>{horse.hidden=true;});
 const section = document.querySelector('.portfolio-additions');
 let albumKey=page;
 if(page==='collection'){
@@ -42,13 +46,17 @@ if(page==='index')getDocs(collection(db,'portfolio_albums')).then(snap=>{
     snap.forEach(d=>{const link=document.createElement('a');link.className='btn-primary';link.href='albums/collection.html?id='+encodeURIComponent(d.id);link.textContent=d.data().title;box.lastElementChild.append(link);});
     box.hidden=snap.empty;
 }).catch(()=>{});
-if (section && albumKey) onSnapshot(query(collection(db,'portfolio_photos'),where('published','==',true),where('consent','==',true),where('album','==',albumKey)), snapshot => {
-    const cards = snapshot.docs.map(doc => {
-        const {image,caption} = doc.data();
-        const figure = document.createElement('figure'), img = new Image(), label = document.createElement('figcaption');
-        img.loading = 'lazy'; img.src = image; img.alt = caption; label.textContent = caption;
-        figure.append(img,label); return figure;
-    });
-    section.querySelector('.portrait-grid').replaceChildren(...cards);
-    section.hidden = !cards.length;
-}, () => {section.hidden = true;});
+function showPhotos(target,key,grid){
+    onSnapshot(query(collection(db,'portfolio_photos'),where('published','==',true),where('consent','==',true),where('album','==',key)), snapshot => {
+        const cards = snapshot.docs.sort((a,b)=>(a.data().position??0)-(b.data().position??0)||a.id.localeCompare(b.id)).map(doc => {
+            const {image,caption} = doc.data();
+            const figure = document.createElement('figure'), img = new Image(), label = document.createElement('figcaption');
+            img.loading = 'lazy'; img.src = image; img.alt = caption; label.textContent = caption;
+            figure.append(img,label); return figure;
+        });
+        grid.replaceChildren(...cards);
+        target.hidden = !cards.length;
+    }, () => {target.hidden = true;});
+}
+if(section && albumKey)showPhotos(section,albumKey,section.querySelector('.portrait-grid'));
+for(const grid of document.querySelectorAll('.service-photos'))showPhotos(grid,grid.dataset.album,grid);

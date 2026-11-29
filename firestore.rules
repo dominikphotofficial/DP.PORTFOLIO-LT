@@ -187,8 +187,9 @@ service cloud.firestore {
     }
 
     function isValidSetting(data) {
-      return data.keys().hasOnly(['visible', 'showSection', 'updatedAt'])
+      return data.keys().hasOnly(['visible', 'showSection', 'serviceVisible','tfpVisible','updatedAt'])
         && (!('visible' in data) || data.visible is bool)
+        && (!('serviceVisible' in data) || data.serviceVisible is bool) && (!('tfpVisible' in data) || data.tfpVisible is bool)
         && (!('showSection' in data) || data.showSection is bool)
         && (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
@@ -294,6 +295,7 @@ service cloud.firestore {
       allow create: if isValidId(requestId)
         && isValidTFPRequest(incoming())
         && !incoming().keys().hasAny(['adminNotes','galleryUrl','contract_pdf_url'])
+        && incoming().contractAgreed == true
         && incoming().status in ['New', 'Pending']
         && (!('createdAt' in incoming()) || incoming().createdAt == request.time);
       allow get: if isValidId(requestId) && hasPermission('Užsakymai');
@@ -506,7 +508,8 @@ service cloud.firestore {
     }
     match /portfolio_photos/{id} {
       allow read: if isOwnerEmail() || (existing().published == true && existing().consent == true);
-      allow create, update: if isOwnerEmail() && incoming().keys().hasOnly(['image','caption','album','published','consent'])
+      allow create, update: if isOwnerEmail() && incoming().keys().hasOnly(['image','caption','album','published','consent','position'])
+        && (!('position' in incoming()) || incoming().position is int)
         && incoming().image is string && incoming().image.size() < 850000
         && incoming().caption is string && incoming().caption.size() <= 200
         && incoming().album is string && incoming().album.size() <= 100

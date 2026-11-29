@@ -15,8 +15,8 @@
     <meta property="og:title" content="Paslaugos ir Kainos | DP.PORTFOLIO">
     <meta property="og:description" content="Asmeninės fotosesijos, automobilių fotografija ir ilgesnio formato vaizdo įrašai su baziniu montažu.">
     <meta property="og:url" content="https://portfolio.dominikphotofficial.lt/services.html">
-    <meta property="og:image" content="https://i.postimg.cc/Jnv9KRSs/IMG-7441.jpg">
-    <meta property="og:image:width" content="1200">
+    <meta property="og:image" content="https://i.postimg.cc/6Q6bwzFX/IMG-9460.jpg">
+    <meta property="og:image:width" content="533">
     <meta property="og:image:height" content="800">
     <meta property="og:locale" content="lt_LT">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
@@ -603,6 +603,8 @@
             text-decoration: underline;
         }
     </style>
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Paslaugos ir Kainos | DP.PORTFOLIO", "description": "Fotografijos ir vaizdo paslaugos Kaune. Asmeninės fotosesijos, automobiliai, renginiai ir ilgesnio formato vaizdo įrašai su baziniu montažu.", "url": "https://portfolio.dominikphotofficial.lt/services.html"}</script>
 </head>
 <body>
     <header id="main-header">
@@ -669,6 +671,7 @@
             <!-- Mini -->
             <div class="service-card fade-in-up">
                 <div class="package-mark" aria-hidden="true">DP / 01</div>
+                <div class="portrait-grid service-photos" data-album="service-photo_mini" hidden></div>
                 <div class="service-content">
                     <h3 class="service-title" data-copy="services-package-1">Mini Fotosesija</h3>
                     <div class="service-price-block">
@@ -690,6 +693,7 @@
             <div class="service-card featured fade-in-up">
                 <span class="featured-badge">Populiariausias</span>
                 <div class="package-mark" aria-hidden="true">DP / 02</div>
+                <div class="portrait-grid service-photos" data-album="service-photo_standard" hidden></div>
                 <div class="service-content">
                     <h3 class="service-title" data-copy="services-package-2">Standartinė</h3>
                     <div class="service-price-block">
@@ -710,6 +714,7 @@
             <!-- Maxi -->
             <div class="service-card fade-in-up">
                 <div class="package-mark" aria-hidden="true">DP / 03</div>
+                <div class="portrait-grid service-photos" data-album="service-photo_maxi" hidden></div>
                 <div class="service-content">
                     <h3 class="service-title" data-copy="services-package-3">Maksi (100+ Foto)</h3>
                     <div class="service-price-block">
@@ -730,6 +735,7 @@
             <!-- Video -->
             <div class="service-card fade-in-up">
                 <div class="package-mark" aria-hidden="true">DP / 04</div>
+                <div class="portrait-grid service-photos" data-album="service-video_basic" hidden></div>
                 <div class="service-content">
                     <h3 class="service-title" data-copy="services-package-4">Vaizdo Filmavimas</h3>
                     <div class="service-price-block">
@@ -781,10 +787,9 @@
                 <h3>Naujausi Darbų Pavyzdžiai</h3>
                 <p data-copy="services-11">Spustelėkite nuotrauką, norėdami ją padidinti</p>
             </div>
-            <div class="samples-grid gallery-grid">
-                <div class="sample-item gallery-item"><img src="https://i.postimg.cc/PqvGXfk5/zirgai-zeimenos-02.jpg" loading="lazy" alt="Žeimenos Žirgai"><div class="sample-overlay">Peržiūrėti</div></div>
-                <div class="sample-item gallery-item"><img src="https://i.postimg.cc/90JLjs3J/IMG-7652.jpg" loading="lazy" alt="Car Meet Kaunas"><div class="sample-overlay">Peržiūrėti</div></div>
-                <div class="sample-item gallery-item"><img src="https://i.postimg.cc/x8pRF86C/cirkliskis-01.jpg" loading="lazy" alt="Cirkliškio Dvaras"><div class="sample-overlay">Peržiūrėti</div></div>
+            <section class="portfolio-additions" hidden><h3>Portretai</h3><div class="portrait-grid"></div></section>
+                    <div class="samples-grid gallery-grid">
+                <div hidden data-horse-sample class="sample-item gallery-item"><img src="https://i.postimg.cc/6Q6bwzFX/IMG-9460.jpg" loading="lazy" alt="Žeimenos Žirgai"><div class="sample-overlay">Peržiūrėti</div></div>
             </div>
         </div>
 
@@ -952,12 +957,12 @@
             </div>
         </section>
 
-        <section class="portfolio-additions" hidden><h2>Portretai</h2><div class="portrait-grid"></div></section>
+
         <!-- Client Reviews / Testimonials Section -->
-        <section class="reviews-section fade-in-up" id="reviews">
+        <section class="reviews-section fade-in-up" hidden id="reviews">
             <div class="reviews-header">
                 <span class="section-tag">Atsiliepimai</span>
-                <h2 data-copy="services-14">Klientų &amp; Modelių Atsiliepimai</h2>
+                <h2 data-copy="services-14">Klientų atsiliepimai</h2>
                 <p data-copy="services-15">Nuoširdūs įspūdžiai ir atsiliepimai po užsakytų fotosesijų ir filmavimų.</p>
                 <p style="font-size: var(--fs-sm); color: var(--text-muted); margin-top: var(--sp-2);">
                     Atsiliepimus gali pateikti tik paslaugas užsakę klientai ar modeliai pagal asmeninį kvietimą el. paštu.
@@ -1297,9 +1302,10 @@
         subscribeReviewsVisibility((visible) => {
             const section = document.getElementById('reviews');
             if (section) {
+                section.hidden = !visible;
                 section.style.display = visible ? '' : 'none';
             }
-        });
+        }, 'service');
 
         let reviewsSnapshotReceived = false;
         // Reviews loader (Dual-sync: File + Firestore with approval filtering)

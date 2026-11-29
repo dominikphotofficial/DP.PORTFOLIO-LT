@@ -2701,3 +2701,14 @@ main .section-heading-group {
 @media(prefers-reduced-motion:no-preference){.hero-descriptors{animation:light-words 8s ease-in-out infinite alternate}@keyframes light-words{from{color:#fff}to{color:#e5c89d}}}
 .review-card{overflow-wrap:anywhere;border-top:2px solid #b99e78}
 .package-mark{background:#113939;color:#eee6d9;font:500 1.05rem/1.5 Georgia,serif;letter-spacing:.22em;padding:1.25rem 1.5rem}
+
+.service-photos:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.5rem;padding:0 1rem}
+.service-photos figure{margin:0}.service-photos img{width:100%;height:auto}
+#photo-list article{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;border-top:1px solid var(--border);padding:1rem 0}
+#photo-list input{min-width:0;max-width:100%}#photo-list button{min-height:44px}
+@media(prefers-reduced-motion:no-preference){.booking-block .feature-kicker{animation:booking-glow 4s ease-in-out 2}@keyframes booking-glow{50%{text-shadow:0 0 .55em currentColor}}}
+
+[data-horse-sample][hidden],.service-photos[hidden],.reviews-section[hidden]{display:none}
+
+.hero-booking-links{display:flex;justify-content:center;flex-wrap:wrap;gap:.75rem;margin-top:1.5rem;pointer-events:auto}
+.hero-booking-links .btn-secondary{background:var(--bg);color:var(--text)}

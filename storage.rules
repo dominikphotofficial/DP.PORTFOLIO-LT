@@ -30,7 +30,7 @@ service firebase.storage {
 
     // Failų tipo ir dydžio validacija (Nuotraukos iki 15MB)
     function isImageUnder15MB() {
-      return request.resource.size < 15 * 1024 * 1024
+      return request.resource.size > 0 && request.resource.size < 15 * 1024 * 1024
           && request.resource.contentType.matches('image/(jpeg|png|webp|gif|heic|heif)');
     }
 

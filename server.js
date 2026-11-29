@@ -308,7 +308,7 @@ app.get(['/albums/frozen-time', '/albums/frozen-time.html', '/album/frozen-time'
 });
 
 // Serve core assets (CSS/JS) requested from inside /albums/ directory to prevent any 404s
-app.get('/albums/:file(style\\.css|script\\.js|album-footer\\.js|analytics\\.js)', (req, res) => {
+app.get('/albums/:file(style\\.css|script\\.js|album-footer\\.js)', (req, res) => {
     res.sendFile(path.join(__dirname, req.params.file));
 });
 

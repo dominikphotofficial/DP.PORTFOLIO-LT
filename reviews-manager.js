@@ -67,7 +67,20 @@ export async function setReviewsVisibility(showReviews) {
     return savedToFile || !dbError;
 }
 
-export function subscribeReviewsVisibility(callback) {
+export function subscribeReviewsVisibility(callback, type) {
+    if(type){
+        let revision=0;
+        return onSnapshot(doc(db,'settings','reviews'),async snap=>{
+            const current=++revision;
+            if(!snap.exists()){
+                const visible=!snap.metadata.fromCache && await getReviewsVisibility();
+                if(current===revision)callback(visible);
+                return;
+            }
+            const data=snap.data();
+            callback(data.visible!==false && data[type+'Visible']!==false);
+        },()=>{revision++;callback(false);});
+    }
     let receivedSnapshot = false;
     getReviewsVisibility().then(visible => {
         if (!receivedSnapshot) callback(visible);
