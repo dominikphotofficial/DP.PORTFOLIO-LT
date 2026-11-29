@@ -12,12 +12,17 @@ await no(updateDoc(doc(a,'portfolio_photos/photo'),{published:true}));await yes(
 await yes(getDocs(query(collection(g,'portfolio_photos'),where('published','==',true),where('consent','==',true),where('album','==','index'))));
 await yes(setDoc(doc(g,'contact_messages/fixture'),{name:'Test',email:'test@example.org',message:'Test',status:'New'}));await no(getDoc(doc(g,'contact_messages/fixture')));
 await no(setDoc(doc(g,'mail/fixture'),{to:'test@example.org',message:{subject:'test'}}));
-const booking={name:'Fixture',email:'fixture@example.org',date_time:'test',location:'test',idea:'test',status:'New',contractAgreed:true};
+const booking={name:'Fixture',email:'fixture@example.org',date_time:'test',location:'test',idea:'test',status:'New',contractAgreed:true,publicationConsent:false};
 await yes(setDoc(doc(g,'tfp_requests/fixture'),booking));
 await no(setDoc(doc(g,'tfp_requests/fixture'),booking));await no(getDoc(doc(g,'tfp_requests/fixture')));
 await yes(setDoc(doc(a,'settings/reviews'),{serviceVisible:false,tfpVisible:true}));
 await no(updateDoc(doc(g,'settings/reviews'),{serviceVisible:true}));
 await yes(updateDoc(doc(a,'portfolio_photos/photo'),{album:'service-photo_mini',position:1}));
+await no(updateDoc(doc(a,'tfp_requests/fixture'),{publicationConsent:true}));
+const gallery=doc(a,'client_galleries/00000000-0000-4000-8000-000000000001');
+await yes(setDoc(gallery,{images:['https://example.test/fixture.jpg']}));
+await yes(getDoc(doc(g,gallery.path)));await no(getDocs(collection(g,'client_galleries')));
+await no(setDoc(doc(g,gallery.path),{images:[]}));
 const token='validinvite123';
 await yes(setDoc(doc(a,'review_tokens/'+token),{token,clientName:'Test',type:'tfp',used:false}));
 const batch=writeBatch(g);
@@ -26,6 +31,9 @@ batch.update(doc(g,'review_tokens/'+token),{used:true,usedAt:serverTimestamp(),r
 await no(getDoc(doc(g,'reviews/review')));
 const path='tfp_references/fixture.jpg', upload=(c,path,type)=>uploadBytes(ref(c.storage(),path),new Uint8Array([1,2]),{contentType:type});
 await yes(upload(guest,path,'image/jpeg'));await no(getMetadata(ref(guest.storage(),path)));await yes(getMetadata(ref(owner.storage(),path)));await no(deleteObject(ref(other.storage(),path)));await yes(deleteObject(ref(owner.storage(),path)));
+await no(upload(guest,'client_delivery/test/0','image/jpeg'));
+await yes(upload(owner,'client_delivery/test/0','image/jpeg'));
+await no(getMetadata(ref(guest.storage(),'client_delivery/test/0')));
 await no(upload(other,'receipts/p.pdf','application/pdf'));await yes(upload(owner,'receipts/p.pdf','application/pdf'));await no(getMetadata(ref(guest.storage(),'receipts/p.pdf')));
 console.log('PASS consent, team access, contact, mail, invited review, private uploads and receipts');
 }finally{await e.cleanup();}

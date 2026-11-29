@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Jūsų nuotraukos | DP.PORTFOLIO</title>
+<link rel="stylesheet" href="style.css"><style>main{max-width:72rem;margin:auto;padding:2rem 1rem}.photos{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}.photos img{width:100%;height:auto;display:block}</style></head>
+<body><main><p>DP.PORTFOLIO</p><h1>Jūsų nuotraukos</h1><p id="notice" role="status">Atidaroma privati galerija…</p><div class="photos"></div></main>
+<script type="module">
+import {db} from './firebase-config.js';
+import {doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js';
+const notice=document.querySelector('#notice');
+try{
+    const id=location.hash.slice(1);
+    if(!/^[0-9a-f-]{36}$/.test(id))throw Error();
+    const record=await getDoc(doc(db,'client_galleries',id));
+    if(!record.exists())throw Error();
+    record.data().images.forEach((src,i)=>{
+        if(new URL(src).protocol!=='https:')return;
+        const a=document.createElement('a'), img=new Image();
+        a.href=src; img.src=src;img.loading='lazy';img.alt='Atidaryti nuotrauką '+(i+1);
+        a.append(img);document.querySelector('.photos').append(a);
+    });
+    notice.textContent='Palieskite nuotrauką, kad atidarytumėte originalą. Šią galeriją gali peržiūrėti žmonės, turintys jos nuorodą.';
+}catch{notice.textContent='Galerijos atidaryti nepavyko. Patikrinkite nuorodą ir ryšį.';}
+</script></body></html>

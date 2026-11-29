@@ -1110,7 +1110,9 @@
                         </div>
                     </div>
 
-                    <button type="submit" id="srv-submit-btn" class="submit-service-btn">
+                    <label class="input-label" for="publication-consent">Ar leidžiate skelbti atrinktas nuotraukas fotografo portfolio ir socialiniuose tinkluose?</label>
+                        <select class="form-control" id="publication-consent" required><option value="">Pasirinkite</option><option value="no">Ne, nuotraukos privačios</option><option value="yes">Taip, leidžiu</option></select>
+                        <button type="submit" id="srv-submit-btn" class="submit-service-btn">
                         <span>Pateikti Užsakymą</span>
                     </button>
                 </form>
@@ -1509,6 +1511,7 @@
             let socialLink = tgMatch ? `https://t.me/${tgMatch[1]}` : socialVal;
 
             const requestData = {
+                    publicationConsent: document.getElementById('publication-consent').value === 'yes',
                 clientName: document.getElementById('srv-name')?.value.trim() || '',
                 email: document.getElementById('srv-email')?.value.trim() || '',
                 phone: document.getElementById('srv-phone')?.value.trim() || '',

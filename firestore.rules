@@ -72,7 +72,7 @@ service cloud.firestore {
           'name', 'email', 'phone', 'instagram', 'tiktok', 'social', 'socialProfile',
           'date_time', 'location', 'idea', 'photos', 'reference_photos',
           'extra_info', 'contractAgreed', 'adminNotes', 'language',
-          'status', 'galleryUrl', 'contract_pdf_url', 'createdAt'
+          'publicationConsent', 'status', 'galleryUrl', 'contract_pdf_url', 'createdAt'
         ])
         && data.name is string && data.name.size() > 0 && data.name.size() <= 100
         && data.email is string && data.email.size() > 3 && data.email.size() <= 120
@@ -89,6 +89,7 @@ service cloud.firestore {
         && (!('contractAgreed' in data) || data.contractAgreed is bool)
         && (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 2000))
         && (!('language' in data) || (data.language is string && data.language.size() <= 10))
+        && (!('publicationConsent' in data) || data.publicationConsent is bool)
         && (!('galleryUrl' in data) || (data.galleryUrl is string && data.galleryUrl.size() <= 500))
         && (!('contract_pdf_url' in data) || (data.contract_pdf_url is string && data.contract_pdf_url.size() <= 500))
         && (!('photos' in data) || (data.photos is list && data.photos.size() <= 10 && (data.photos.size() == 0 || data.photos[0] is string)))
@@ -104,7 +105,7 @@ service cloud.firestore {
           'depositAmount', 'remainingAmount', 'paymentMethod', 'receiptNeeded',
           'preferredDate', 'preferredTime', 'location', 'additionalInformation',
           'adminNotes', 'reference_photos', 'language', 'status',
-          'galleryUrl', 'receiptUrl', 'createdAt'
+          'publicationConsent', 'galleryUrl', 'receiptUrl', 'createdAt'
         ])
         && data.clientName is string && data.clientName.size() > 0 && data.clientName.size() <= 100
         && data.email is string && data.email.size() > 3 && data.email.size() <= 120
@@ -128,6 +129,7 @@ service cloud.firestore {
         && (!('additionalInformation' in data) || (data.additionalInformation is string && data.additionalInformation.size() <= 1500))
         && (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 2000))
         && (!('language' in data) || (data.language is string && data.language.size() <= 10))
+        && (!('publicationConsent' in data) || data.publicationConsent is bool)
         && (!('galleryUrl' in data) || (data.galleryUrl is string && data.galleryUrl.size() <= 500))
         && (!('receiptUrl' in data) || (data.receiptUrl is string && data.receiptUrl.size() <= 500))
         && (!('reference_photos' in data) || (data.reference_photos is list && data.reference_photos.size() <= 10 && (data.reference_photos.size() == 0 || data.reference_photos[0] is string)))
@@ -301,6 +303,7 @@ service cloud.firestore {
       allow get: if isValidId(requestId) && hasPermission('Užsakymai');
       allow list: if isOwnerEmail() || hasPermission('Užsakymai');
       allow update: if isValidId(requestId)
+        && !incoming().diff(existing()).affectedKeys().hasAny(['publicationConsent'])
         && isTeamMember()
         && isValidTFPRequest(incoming())
         && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
@@ -319,6 +322,7 @@ service cloud.firestore {
       allow get: if isValidId(requestId) && (hasPermission('Užsakymai') || hasPermission('VMI Suvestinė'));
       allow list: if isOwnerEmail() || hasPermission('Užsakymai') || hasPermission('VMI Suvestinė');
       allow update: if isValidId(requestId)
+        && !incoming().diff(existing()).affectedKeys().hasAny(['publicationConsent'])
         && isTeamMember()
         && isValidServiceRequest(incoming())
         && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
@@ -487,6 +491,13 @@ service cloud.firestore {
       );
     }
 
+    match /client_galleries/{token} {
+      allow get: if token.matches('^[0-9a-f-]{36}$');
+      allow create: if isOwnerEmail() && token.matches('^[0-9a-f-]{36}$')
+        && incoming().keys().hasOnly(['images']) && incoming().images is list
+        && incoming().images.size() > 0 && incoming().images.size() <= 50;
+      allow delete: if isOwnerEmail();
+    }
     match /client_documents/{id} {
       allow read, delete: if hasPermission('Užsakymai') || isOwnerEmail();
       allow create, update: if (hasPermission('Užsakymai') || isOwnerEmail())
