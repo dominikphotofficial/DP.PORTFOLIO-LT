@@ -193,14 +193,6 @@ window.addEventListener('error', (event) => {
     const isInAlbumsDir = window.location.pathname.includes('/albums/');
     const pathPrefix = isInAlbumsDir ? '../' : './';
 
-    if (!window.trackPageView && !document.getElementById('dp-analytics-script')) {
-        const sc = document.createElement('script');
-        sc.id = 'dp-analytics-script';
-        sc.src = pathPrefix + 'analytics.js';
-        sc.async = true;
-        document.head.appendChild(sc);
-    }
-
     if (!window.mountAlbumFooter && !document.getElementById('dp-album-footer-script')) {
         const scFooter = document.createElement('script');
         scFooter.id = 'dp-album-footer-script';
@@ -209,25 +201,6 @@ window.addEventListener('error', (event) => {
         document.head.appendChild(scFooter);
     }
 })();
-
-// Only initialize Cookiebot on official production domain outside iframe
-if (typeof window !== 'undefined' &&
-    window.location.hostname.endsWith('dominikphotofficial.lt') &&
-    window.self === window.top) {
-    if (!document.getElementById('Cookiebot')) {
-        const cbScript = document.createElement('script');
-        cbScript.id = 'Cookiebot';
-        cbScript.src = 'https://consent.cookiebot.com/uc.js';
-        cbScript.setAttribute('data-cbid', '06c15308-ea25-4737-9b50-13705638aa99');
-        cbScript.setAttribute('data-blockingmode', 'auto');
-        cbScript.type = 'text/javascript';
-        if (document.head.firstChild) {
-            document.head.insertBefore(cbScript, document.head.firstChild);
-        } else {
-            document.head.appendChild(cbScript);
-        }
-    }
-}
 
 // The DOM is ready at "interactive", before deferred modules finish loading.
 function onDocumentParsed(init) {
@@ -734,26 +707,6 @@ onDocumentParsed(() => {
         });
     }
 
-    // Track album card clicks cleanly
-    document.querySelectorAll(".album-card").forEach(card => {
-        card.addEventListener("click", () => {
-            const title = card.querySelector(".album-card-title, h2, h3, .album-title")?.innerText?.trim() || "Album";
-            const link = card.getAttribute("href") || "";
-            if (window.trackAlbumOpen) {
-                window.trackAlbumOpen(link, title);
-            }
-        });
-    });
-
-    // Generic form submission tracking
-    document.querySelectorAll("form").forEach(form => {
-        if (form.id === 'tfp-booking-form') return;
-        form.addEventListener('submit', function() {
-            if (window.trackFormSubmission) {
-                window.trackFormSubmission(form.id || 'general_form', { form_name: form.getAttribute('name') || form.id || 'Web Form' });
-            }
-        });
-    });
 });
 
 // Auto-scrolling responsive carousel for Reviews sections (mobile swipe + desktop multi-card)
@@ -993,21 +946,4 @@ onDocumentParsed(() => {
             });
         });
     });
-})();
-
-// Brevo Conversations Widget (only on public pages, excluded on admin panel)
-(function initBrevoConversationsWidget() {
-    if (typeof window === 'undefined' || typeof document === 'undefined') return;
-    if (window.location.pathname.includes('admin')) return;
-    if (window.BrevoConversationsID || document.getElementById('brevo-conversations-sdk')) return;
-
-    window.BrevoConversationsID = '6abf8822f1b78fd3650ba0d3';
-    window.BrevoConversations = window.BrevoConversations || function() {
-        (window.BrevoConversations.q = window.BrevoConversations.q || []).push(arguments);
-    };
-    const s = document.createElement('script');
-    s.id = 'brevo-conversations-sdk';
-    s.async = true;
-    s.src = 'https://conversations-widget.brevo.com/brevo-conversations.js';
-    if (document.head) document.head.appendChild(s);
 })();

@@ -15,8 +15,8 @@
     <meta property="og:title" content="TFP Fotosesija Kaune | Registracija | DP.PORTFOLIO">
     <meta property="og:description" content="Ieškau naujų veidų portfolio pildymui. Registruokitės bendram fotografijos projektui.">
     <meta property="og:url" content="https://portfolio.dominikphotofficial.lt/tfp-booking.html">
-    <meta property="og:image" content="https://i.postimg.cc/Jnv9KRSs/IMG-7441.jpg">
-    <meta property="og:image:width" content="1200">
+    <meta property="og:image" content="https://i.postimg.cc/6Q6bwzFX/IMG-9460.jpg">
+    <meta property="og:image:width" content="533">
     <meta property="og:image:height" content="800">
     <meta property="og:locale" content="lt_LT">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
@@ -382,6 +382,8 @@
             flex-shrink: 0;
         }
     </style>
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "TFP Fotosesija Kaune | Registracija | DP.PORTFOLIO", "description": "Nemokama TFP fotosesija Kaune. Kūrybiniai vizualiniai mainai, portretai ir gatvės mada. Registruokitės bendram projektui.", "url": "https://portfolio.dominikphotofficial.lt/tfp-booking.html"}</script>
 </head>
 <body>
     <header id="main-header">
@@ -498,8 +500,9 @@
                 <!-- Inspiration Moodboard Strip -->
                 <div>
                     <h4 style="font-size: var(--fs-base); font-weight: var(--fw-bold); color: var(--text); margin-bottom: var(--sp-2);">Vizualinis Įkvėpimas</h4>
+                    <section class="portfolio-additions" hidden><h3>Portretai</h3><div class="portrait-grid"></div></section>
                     <div class="moodboard-strip gallery-grid">
-                        <div class="moodboard-item gallery-item"><img src="https://i.postimg.cc/PqvGXfk5/zirgai-zeimenos-02.jpg" alt="Žeimenos žirgai" loading="lazy"><div class="moodboard-overlay">Peržiūrėti</div></div>
+                        <div hidden data-horse-sample class="moodboard-item gallery-item"><img src="https://i.postimg.cc/6Q6bwzFX/IMG-9460.jpg" alt="Žeimenos žirgai" loading="lazy"><div class="moodboard-overlay">Peržiūrėti</div></div>
                     </div>
                 </div>
             </div>
@@ -512,7 +515,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                     </div>
                     <h3>Ačiū už Registraciją!</h3>
-                    <p data-copy="tfp-booking-6">Jūsų TFP anketa sėkmingai gauta. Peržiūrėsime jūsų pateiktas idėjas ir su jumis susisieksime Instagram arba el. paštu per artimiausias 24–48 valandas.</p>
+                    <p data-copy="tfp-booking-6">Gavau jūsų anketą. Peržiūrėsiu idėją ir susisieksiu el. paštu arba per „Instagram“.</p>
                     <a href="index.html" class="submit-tfp-btn" style="text-decoration: none; width: auto; display: inline-block; padding: 14px 35px;">Grįžti į Pradžią</a>
                 </div>
 
@@ -523,26 +526,26 @@
                         <p data-copy="tfp-booking-7">Užpildykite duomenis bendram projektui</p>
                     </div>
 
-                    <form id="tfp-firebase-form">
+                    <form id="tfp-firebase-form" method="post">
                         <div class="form-row-2">
                             <div class="input-group">
                                 <label class="input-label" for="tfp-name">Vardas ir Pavardė *</label>
-                                <input type="text" id="tfp-name" name="name" class="form-control" placeholder="Jūsų vardas" required autocomplete="name">
+                                <input type="text" id="tfp-name" maxlength="100" name="name" class="form-control" placeholder="Jūsų vardas" required autocomplete="name">
                             </div>
                             <div class="input-group">
                                 <label class="input-label" for="tfp-email">El. Paštas *</label>
-                                <input type="email" id="tfp-email" name="email" class="form-control" placeholder="vardas@pavyzdys.lt" required autocomplete="email">
+                                <input type="email" id="tfp-email" maxlength="120" name="email" class="form-control" placeholder="vardas@pavyzdys.lt" required autocomplete="email">
                             </div>
                         </div>
 
                         <div class="form-row-2">
                             <div class="input-group">
                                 <label class="input-label" for="tfp-instagram">Instagram / Telegram *</label>
-                                <input type="text" id="tfp-instagram" name="instagram" class="form-control" placeholder="@jusu_profilis arba nuoroda" required>
+                                <input type="text" id="tfp-instagram" maxlength="150" name="instagram" class="form-control" placeholder="@jusu_profilis arba nuoroda" required>
                             </div>
                             <div class="input-group">
                                 <label class="input-label" for="tfp-tiktok">TikTok slapyvardis *</label>
-                                <input type="text" id="tfp-tiktok" name="tiktok" class="form-control" placeholder="@jusu_tiktok" required>
+                                <input type="text" id="tfp-tiktok" maxlength="150" name="tiktok" class="form-control" placeholder="@jusu_tiktok" required>
                             </div>
                         </div>
 
@@ -553,7 +556,7 @@
                             </div>
                             <div class="input-group">
                                 <label class="input-label" for="tfp-location">Pageidaujama vieta *</label>
-                                <input type="text" id="tfp-location" name="location" class="form-control" placeholder="Kauno Senamiestis, Gamta..." required>
+                                <input type="text" id="tfp-location" maxlength="150" name="location" class="form-control" placeholder="Kauno Senamiestis, Gamta..." required>
                                 <div class="location-chips">
                                     <span class="location-chip" onclick="window.pickLocation('Kauno Senamiestis')">Senamiestis</span>
                                     <span class="location-chip" onclick="window.pickLocation('Ąžuolynas')">Ąžuolynas</span>
@@ -566,7 +569,7 @@
 
                         <div class="input-group">
                             <label class="input-label" for="tfp-idea">Fotosesijos idėja & stiliaus vizija *</label>
-                            <textarea id="tfp-idea" name="idea" class="form-control" rows="3" placeholder="Aprašykite norimą įvaizdį, drabužių stilių, nuotaiką ar konkrečią idėją..." required></textarea>
+                            <textarea id="tfp-idea" maxlength="1000" name="idea" class="form-control" rows="3" placeholder="Aprašykite norimą įvaizdį, drabužių stilių, nuotaiką ar konkrečią idėją..." required></textarea>
                         </div>
 
                         <div class="input-group">
@@ -577,7 +580,7 @@
 
                         <div class="input-group">
                             <label class="input-label" for="tfp-extra">Papildoma informacija / Pinterest nuorodos</label>
-                            <textarea id="tfp-extra" name="extra_info" class="form-control" rows="2" placeholder="Pinterest lenta, Instagram nuoroda ar kiti pastebėjimai..."></textarea>
+                            <textarea id="tfp-extra" maxlength="1500" name="extra_info" class="form-control" rows="2" placeholder="Pinterest lenta, Instagram nuoroda ar kiti pastebėjimai..."></textarea>
                         </div>
 
                         <!-- TFP Sutartis & Model Release Sutikimas -->
@@ -597,7 +600,7 @@
                             </label>
                         </div>
 
-                        <button type="submit" id="submit-btn" class="submit-tfp-btn">
+                        <button type="submit" disabled id="submit-btn" class="submit-tfp-btn">
                             <span>Siųsti Registraciją</span>
                         </button>
                     </form>
@@ -605,9 +608,9 @@
             </div>
         </div>
 
-        <section class="portfolio-additions" hidden><h2>Portretai</h2><div class="portrait-grid"></div></section>
+
         <!-- TFP Reviews Section -->
-        <section id="tfp-reviews-section" class="reviews-section fade-in-up" style="margin-top: var(--sp-6);">
+        <section hidden id="tfp-reviews-section" class="reviews-section fade-in-up" style="margin-top: var(--sp-6);">
             <div class="reviews-header">
                 <span class="section-tag">Atsiliepimai</span>
                 <h2 data-copy="tfp-booking-8">TFP Modelių &amp; Dalyvių Įspūdžiai</h2>
@@ -712,12 +715,11 @@
             }
         })();
 
-        import { db, auth, storage } from './firebase-config.js';
+        import { db, storage } from './firebase-config.js';
         import { subscribeReviewsVisibility, fetchReviewsList } from './reviews-manager.js';
         import { escapeReviewText as esc, safeReviewLink } from './review-render-utils.js';
-        import { collection, addDoc, serverTimestamp, query, where, onSnapshot, doc } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
-        import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-storage.js";
-        import { buildEmail } from './email-templates.js';
+        import { collection, setDoc, serverTimestamp, query, where, onSnapshot, doc } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
+        import { ref, uploadBytes } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-storage.js";
 
         // TFP Reviews Loader (strictly from real Firestore / server records)
         function getInitials(name) {
@@ -774,9 +776,10 @@
         subscribeReviewsVisibility((visible) => {
             const section = document.getElementById('tfp-reviews-section');
             if (section) {
+                section.hidden = !visible;
                 section.style.display = visible ? '' : 'none';
             }
-        });
+        }, 'tfp');
 
         let reviewsSnapshotReceived = false;
         // Load reviews from file initially
@@ -822,11 +825,13 @@
         const lang = 'lt';
 
         let selectedFiles = [];
+        const uploadedFiles = new WeakMap();
         const photoInput = document.getElementById('tfp-photos');
         const previewContainer = document.getElementById('photo-preview-container');
 
         photoInput.addEventListener('change', (e) => {
             const files = Array.from(e.target.files);
+            if(selectedFiles.length+files.length>10){alert('Galite pridėti iki 10 nuotraukų.');photoInput.value='';return;}
             files.forEach(file => {
                 if (file.size > 10 * 1024 * 1024) {
                     alert(`Failas ${file.name} viršija 10MB limitą.`);
@@ -856,28 +861,11 @@
         document.getElementById('tfp-firebase-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const submitBtn = document.getElementById('submit-btn');
+            if(submitBtn.disabled)return;
             submitBtn.disabled = true;
             submitBtn.innerHTML = `<span>Siunčiama...</span>`;
 
-            let uploadedUrls = [];
             try {
-                if (selectedFiles.length > 0) {
-                    submitBtn.innerHTML = `<span>Įkeliamos nuotraukos (${selectedFiles.length})...</span>`;
-                    for (const file of selectedFiles) {
-                        try {
-                            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-                            const storageRef = ref(storage, `tfp_references/${crypto.randomUUID()}_${safeName}`);
-                            await uploadBytes(storageRef, file);
-                            const url = storageRef.fullPath;
-                            uploadedUrls.push(url);
-                        } catch (uploadErr) {
-                            throw new Error("Nuotraukos įkelti nepavyko. Patikrinkite failą.");
-                        }
-                    }
-                }
-
-                submitBtn.innerHTML = `<span>Išsaugoma registracija...</span>`;
-
                 let socialVal = document.getElementById('tfp-instagram').value.trim();
                 let tiktokVal = document.getElementById('tfp-tiktok').value.trim();
                 if (!tiktokVal) {
@@ -900,16 +888,33 @@
                     idea: document.getElementById('tfp-idea').value.trim(),
                     extra_info: document.getElementById('tfp-extra').value.trim(),
                     contractAgreed: document.getElementById('tfp-contract-agree')?.checked || false,
-                    reference_photos: uploadedUrls,
+                    reference_photos: [],
                     language: lang,
-                    status: 'New',
-                    createdAt: serverTimestamp()
+                    status: 'New'
                 };
 
-                await addDoc(collection(db, "tfp_requests"), requestData);
-                
-
-
+                // Retrying an unacknowledged write must not create another booking.
+                if (!requestData.date_time)throw Error('Pasirinkite fotosesijos datą.');
+                const signature=JSON.stringify([requestData,selectedFiles.map(f=>[f.name,f.size,f.lastModified])]);
+                const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(signature));
+                const key='dp-tfp-'+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+                if(sessionStorage.getItem(key)!=='saved'){
+                    const id=sessionStorage.getItem(key)||crypto.randomUUID();
+                    sessionStorage.setItem(key,id);
+                    for(const file of selectedFiles){
+                        if(!uploadedFiles.has(file)){
+                            submitBtn.textContent='Įkeliamos nuotraukos…';
+                            const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+                            const target=ref(storage,`tfp_references/${crypto.randomUUID()}_${safeName}`);
+                            await uploadBytes(target,file);
+                            uploadedFiles.set(file,target.fullPath);
+                        }
+                        requestData.reference_photos.push(uploadedFiles.get(file));
+                    }
+                    submitBtn.textContent='Išsaugoma registracija…';
+                    await setDoc(doc(db,"tfp_requests",id),{...requestData,createdAt:serverTimestamp()});
+                    sessionStorage.setItem(key,'saved');
+                }
                 document.getElementById('form-container').style.display = 'none';
                 document.getElementById('success-display').style.display = 'block';
                 window.scrollTo({ top: document.querySelector('.tfp-form-card').offsetTop - 80, behavior: 'smooth' });
@@ -920,6 +925,8 @@
                 alert("Nepavyko pateikti registracijos: " + (error.message || error));
             }
         });
+
+        document.getElementById('submit-btn').disabled=false;
 
         // TFP Sutarties Modal Valdymas
         window.openTfpContractTermsModal = () => {

@@ -46,6 +46,13 @@
             }
         }
     </style>
+
+    <meta property="og:url" content="https://portfolio.dominikphotofficial.lt/review.html">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Palikti Atsiliepimą | DP.PORTFOLIO">
+    <meta property="og:description" content="Pasidalykite savo įspūdžiais po fotosesijos ar kūrybinio projekto su DP.PORTFOLIO.">
+    <meta property="og:image" content="https://iili.io/fjNLbs4.png">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Palikti Atsiliepimą | DP.PORTFOLIO", "description": "Pasidalykite savo įspūdžiais po fotosesijos ar kūrybinio projekto su DP.PORTFOLIO.", "url": "https://portfolio.dominikphotofficial.lt/review.html"}</script>
 </head>
 <body>
     <header id="main-header">
@@ -421,10 +428,6 @@
                         })
                     });
                 } catch(apiErr) {}
-
-                if (window.trackFormSubmission) {
-                    window.trackFormSubmission('review_submission', { name: clientName, rating, type });
-                }
 
                 form.style.display = 'none';
                 if (tokenBanner) tokenBanner.style.display = 'none';

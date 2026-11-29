@@ -12,6 +12,12 @@ await no(updateDoc(doc(a,'portfolio_photos/photo'),{published:true}));await yes(
 await yes(getDocs(query(collection(g,'portfolio_photos'),where('published','==',true),where('consent','==',true),where('album','==','index'))));
 await yes(setDoc(doc(g,'contact_messages/fixture'),{name:'Test',email:'test@example.org',message:'Test',status:'New'}));await no(getDoc(doc(g,'contact_messages/fixture')));
 await no(setDoc(doc(g,'mail/fixture'),{to:'test@example.org',message:{subject:'test'}}));
+const booking={name:'Fixture',email:'fixture@example.org',date_time:'test',location:'test',idea:'test',status:'New',contractAgreed:true};
+await yes(setDoc(doc(g,'tfp_requests/fixture'),booking));
+await no(setDoc(doc(g,'tfp_requests/fixture'),booking));await no(getDoc(doc(g,'tfp_requests/fixture')));
+await yes(setDoc(doc(a,'settings/reviews'),{serviceVisible:false,tfpVisible:true}));
+await no(updateDoc(doc(g,'settings/reviews'),{serviceVisible:true}));
+await yes(updateDoc(doc(a,'portfolio_photos/photo'),{album:'service-photo_mini',position:1}));
 const token='validinvite123';
 await yes(setDoc(doc(a,'review_tokens/'+token),{token,clientName:'Test',type:'tfp',used:false}));
 const batch=writeBatch(g);

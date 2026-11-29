@@ -133,6 +133,7 @@
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
         }
+        .tabs{flex-wrap:wrap}
         .tab-btn {
             background: transparent;
             border: none;
@@ -769,6 +770,7 @@
             .vmi-journal-doc tr { page-break-inside: avoid !important; break-inside: avoid !important; }
             [contenteditable="true"] { border-bottom: none !important; background: transparent !important; outline: none !important; }
         }
+    #content-tab details{border-bottom:1px solid var(--border);padding:.5rem 0} #content-tab summary{cursor:pointer;min-height:44px;padding:.75rem;font-weight:600}
     .content-editor {display:grid;gap:12px;max-width:44rem;margin:1rem 0 2rem}.content-editor label {display:grid;gap:4px}.content-editor select,.content-editor textarea,.content-editor input:not([type=checkbox]){width:100%;min-width:0}.content-editor button,#photo-list button{padding:10px;min-height:44px}
 @media screen and (max-width:768px){.admin-container button,.modal-overlay button{min-height:44px}.doc-preview-tabs,.quick-tool-item,.quick-tool-item>div,.req-actions,.doc-preview-header{flex-wrap:wrap}.doc-a4-sheet{min-width:0}.req-body>*,.admin-container select,.admin-container input,.modal-content{min-width:0;max-width:100%;box-sizing:border-box}.admin-container,.modal-content{overflow-wrap:anywhere}.admin-container .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media screen and (max-width:768px) {
@@ -1152,15 +1154,15 @@
         </div>
 
         <section id="content-tab" class="tab-content">
-          <h2>Svetainės turinys</h2><div class="content-editor">
+          <h2>Svetainės turinys</h2><details open><summary>Tekstai ir kainos</summary><div class="content-editor">
           <label>Puslapis arba albumas<select id="content-page"></select></label>
           <label>Tekstas arba kaina<select id="content-field"></select></label>
           <label>Nauja reikšmė<textarea id="content-value" maxlength="4000" rows="4"></textarea></label>
           <button id="save-copy">Išsaugoti ir skelbti</button></div>
-          <h3>Autoriniai albumai</h3><div class="content-editor"><label>Albumas<select id="manage-album"><option value="">Naujas albumas</option></select></label><label>Pavadinimas<input id="album-name" maxlength="100"></label><button id="album-save">Išsaugoti albumą</button><button id="album-delete">Ištrinti tuščią albumą</button></div><h3>Žmonių nuotraukos</h3><form class="content-editor" id="photo-form">
-          <label>Albumas<select id="photo-album"></select></label><label>Nuotrauka<input required id="photo-file" type="file" accept="image/*"></label>
+          </details><details><summary>Autoriniai albumai</summary><div class="content-editor"><label>Albumas<select id="manage-album"><option value="">Naujas albumas</option></select></label><label>Pavadinimas<input id="album-name" maxlength="100"></label><button id="album-save">Išsaugoti albumą</button><button id="album-delete">Ištrinti tuščią albumą</button></div></details><details><summary>Portretai ir paslaugų pavyzdžiai</summary><form class="content-editor" id="photo-form">
+          <label>Paslauga, puslapis arba albumas<select id="photo-album"></select></label><label>Nuotrauka<input required id="photo-file" type="file" accept="image/*"></label>
           <label>Aprašymas<input id="photo-caption" required maxlength="200"></label><label><input id="photo-consent" type="checkbox"> Sutikimas gautas</label>
-          <button id="photo-save">Išsaugoti paslėptą nuotrauką</button></form><p role="status" id="content-status"></p><div id="photo-list"></div>
+          <button id="photo-save">Išsaugoti paslėptą nuotrauką</button></form><label id="horse-setting" hidden><input id="horse-visible" type="checkbox"> Rodyti pradinį žirgo portretą šiame puslapyje</label> <button type="button" class="admin-btn" id="horse-draft">Pridėti ankstesnį žirgo su žmonėmis kadrą (paslėptą)</button><div id="photo-list"></div></details><p role="status" id="content-status"></p>
         </section>
         <div id="tfp-tab" class="tab-content active">
             <!-- TFP Search & Filter Bar -->
@@ -1222,6 +1224,10 @@
         </div>
 
         <div id="reviews-tab" class="tab-content">
+            <fieldset class="content-editor"><legend>Rodyti atsiliepimus puslapyje</legend>
+                <label><input type="checkbox" disabled id="show-service-reviews"> Mokamos paslaugos</label>
+                <label><input type="checkbox" disabled id="show-tfp-reviews"> TFP registracija</label>
+            </fieldset>
             <!-- Master Website Reviews Visibility Control -->
             <div class="request-card" style="margin-bottom: 25px; border-left: 4px solid var(--accent-color); background: #FAFBFB; padding: 22px 25px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
@@ -5260,10 +5266,10 @@
                             statusHtml = `<span class="status-badge status-Confirmed">✓ Išsiųsta sėkmingai (${sentTime})</span>`;
                         } else if (delivery.state === 'ERROR') {
                             borderClass = '#d9534f';
-                            statusHtml = `<span class="status-badge status-Cancelled">✕ Klaida: ${delivery.error || 'Nežinoma'}</span>`;
+                            statusHtml = `<span class="status-badge status-Cancelled">✕ Klaida: ${escapeReview(delivery.error || 'Nežinoma')}</span>`;
                         } else {
                             borderClass = '#E08700';
-                            statusHtml = `<span class="status-badge status-new">Būsena: ${delivery.state}</span>`;
+                            statusHtml = `<span class="status-badge status-new">Būsena: ${escapeReview(delivery.state)}</span>`;
                         }
                     } else {
                         borderClass = '#E08700';
@@ -5280,12 +5286,12 @@
                         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                             <div>
                                 <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px; flex-wrap: wrap;">
-                                    <strong style="color: var(--accent-color); font-size: 1.05rem;">${toAddress}</strong>
+                                    <strong style="color: var(--accent-color); font-size: 1.05rem;">${escapeReview(toAddress)}</strong>
                                     ${statusHtml}
                                 </div>
-                                <div style="font-size: 0.92rem; color: #333; font-weight: 500;">Tema: ${subject}</div>
+                                <div style="font-size: 0.92rem; color: #333; font-weight: 500;">Tema: ${escapeReview(subject)}</div>
                                 <div style="font-size: 0.82rem; color: #777; margin-top: 4px;">Sukurta: ${formattedDate} &bull; Dok. ID: ${data.id}</div>
-                                ${delivery?.error ? `<div style="margin-top: 6px; font-size: 0.85rem; color: #d9534f; background: #FFF5F5; padding: 6px 10px; border-radius: 4px; border: 1px solid #FFD0D0;"><strong>Klaidos tekstas:</strong> ${delivery.error}</div>` : ''}
+                                ${delivery?.error ? `<div style="margin-top: 6px; font-size: 0.85rem; color: #d9534f; background: #FFF5F5; padding: 6px 10px; border-radius: 4px; border: 1px solid #FFD0D0;"><strong>Klaidos tekstas:</strong> ${escapeReview(delivery.error)}</div>` : ''}
                             </div>
                             <div>
                                 <button type="button" class="admin-btn-delete" style="font-size: 0.75rem; padding: 6px 12px;" onclick="deleteDocRecord('mail', '${data.id}')">Trinti</button>
@@ -5647,6 +5653,13 @@
             }
         };
 
+        for(const type of ['service','tfp']){
+            const input=document.getElementById('show-'+type+'-reviews');
+            onSnapshot(doc(db,'settings','reviews'),snap=>{input.checked=snap.data()?.[type+'Visible']!==false;input.disabled=false;});
+            input.onchange=async()=>{input.disabled=true;try{
+                await setDoc(doc(db,'settings','reviews'),{[type+'Visible']:input.checked,updatedAt:serverTimestamp()},{merge:true});
+            }catch(e){alert('Nepavyko išsaugoti: '+e.message);}finally{input.disabled=false;}};
+        }
         // Subscribe to visibility with dual-sync (file + firestore)
         subscribeReviewsVisibility((visible) => {
             updateSectionVisibilityUI(visible);
