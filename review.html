@@ -303,6 +303,7 @@
                 const tagEl = document.getElementById('rev-tag');
                 if (nameEl && data.clientName) nameEl.value = data.clientName;
                 if (typeEl && (data.type === 'tfp' || data.type === 'service')) typeEl.value = data.type;
+                if (typeEl) typeEl.disabled = true;
                 if (tagEl && data.sessionTag) tagEl.value = data.sessionTag;
                 if (dateInput && typeof data.sessionDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.sessionDate)) {
                     dateInput.value = data.sessionDate;

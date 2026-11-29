@@ -94,7 +94,7 @@
                 </div>
                 <nav class="mobile-nav">
                     <a href="index.html" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">Darbai</span></a>
-                    <a href="tfp-booking.html" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Registracija</span></a>
+                    <a href="tfp-booking.html" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">Kūrybiniai mainai · TFP</span></a>
                     <a href="services.html" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Paslaugos</span></a>
                     <a href="biography.html" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Biografija</span></a>
                     <a href="about.html" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">Apie</span></a>
@@ -127,8 +127,8 @@
         </div>
         <div class="hero-scrim" aria-hidden="true"></div>
         <div class="hero-content">
-            <h1 class="hero-title">DP.PORTFOLIO</h1>
-            <p class="hero-descriptors">ERDVĖ &middot; ŠVIESA &middot; EMOCIJA</p>
+            <h1 class="hero-title" data-copy="index-1">DP.PORTFOLIO</h1>
+            <p class="hero-descriptors" data-copy="index-2">ERDVĖ &middot; ŠVIESA &middot; EMOCIJA</p>
         </div>
         <div class="hero-scroll" aria-hidden="true">
             <span>SCROLL</span>
@@ -142,19 +142,20 @@
     </section>
 
     <section class="booking-block fade-in-up">
-        <span class="feature-kicker">TFP Registracija</span>
-        <h2>Rezervuokite fotosesiją</h2>
-        <p>Kūrybiniai projektai, asmeninės fotosesijos ir vizualinis bendradarbiavimas Kaune bei visoje Lietuvoje.</p>
-        <a href="tfp-booking.html" class="btn-primary">TFP Registracija</a>
+        <span class="feature-kicker">Kūrybiniai mainai · TFP</span>
+        <h2 data-copy="index-3">Sukurkime portretą kartu</h2>
+        <p data-copy="index-4">Esu Dominik. Fotografuoju žmones, automobilius ir Lietuvos vietas. Ieškau žmonių, norinčių kartu išbandyti portreto idėją. TFP – nemokami mainai: jūs skiriate laiko fotosesijai, o abu gauname nuotraukų savo portfolio. Papasakokite, ką norėtumėte sukurti.</p>
+        <a href="tfp-booking.html" class="btn-primary">Pasiūlyti TFP idėją</a> <a href="https://www.instagram.com/dominikphotofficial/" target="_blank" rel="noopener noreferrer">@dominikphotofficial</a>
     </section>
 
     <main class="container" style="padding-top: 0;">
+        <section id="custom-albums" class="page-section" hidden><h2>Autoriniai albumai</h2><div class="album-grid-columns"></div></section>
         <!-- Services Board -->
         <div class="film-promo-board fade-in-up">
             <div class="promo-content">
-                <span class="promo-badge">DP.PORTFOLIO Paslaugos</span>
-                <h2>Fotografija &amp; Vaizdo įrašai</h2>
-                <p>Asmeninės, kūrybinės ir automobilių fotosesijos bei ilgesnio formato vaizdo įrašai (renginiai, YouTube formatas) su baziniu montažu.</p>
+                <span class="promo-badge">Mokamos paslaugos</span>
+                <h2 data-copy="index-5">Fotografija &amp; Vaizdo įrašai</h2>
+                <p data-copy="index-6">Asmeninės, kūrybinės ir automobilių fotosesijos bei ilgesnio formato vaizdo įrašai (renginiai, YouTube formatas) su baziniu montažu.</p>
                 <ul class="feature-list">
                     <li>Mini, Standartinės ir Maksi fotosesijos</li>
                     <li>Automobilių, renginių ir gamtos fotografija</li>
@@ -176,8 +177,8 @@
             </div>
             <div class="zeimenos-feature-content">
                 <span class="zeimenos-badge">Equestrian &amp; Gamta &middot; Švenčionėliai, Lietuva</span>
-                <h2>ŽEIMENOS ŽIRGAI</h2>
-                <p>Atraskite ypatingą ryšį tarp žmogaus ir žirgo. Tai erdvė, kurioje susipina gamtos darna, laisvė ir vizualinis pasakojimas. Vasaros stovyklos, profesionalios jojimo pamokos bei įsimintinos fotosesijos.</p>
+                <h2 data-copy="index-7">ŽEIMENOS ŽIRGAI</h2>
+                <p data-copy="index-8">Atraskite ypatingą ryšį tarp žmogaus ir žirgo. Tai erdvė, kurioje susipina gamtos darna, laisvė ir vizualinis pasakojimas. Vasaros stovyklos, profesionalios jojimo pamokos bei įsimintinos fotosesijos.</p>
                 <div class="zeimenos-tag-pills">
                     <span>Vasaros stovyklos</span>
                     <span aria-hidden="true">&middot;</span>
@@ -409,15 +410,11 @@
         <!-- Atsiliepimai pagal kategorijas (Mokamos paslaugos ir TFP projektai) -->
         <section id="reviews" class="reviews-section fade-in-up" style="display: none;">
             <div class="reviews-header">
-                <h2>Klientų ir Modelių Atsiliepimai</h2>
-                <p>Tikri įspūdžiai po fotosesijų, vaizdo projektų ir kūrybinio bendradarbiavimo Kaune.</p>
+                <h2 data-copy="index-9">Klientų ir Modelių Atsiliepimai</h2>
+                <p data-copy="index-10">Tikri įspūdžiai po fotosesijų, vaizdo projektų ir kūrybinio bendradarbiavimo Kaune.</p>
             </div>
 
-            <div class="reviews-filter-bar" role="tablist" aria-label="Atsiliepimų kategorijos">
-                <button type="button" class="review-filter-btn active" data-rev-filter="all">Visi atsiliepimai</button>
-                <button type="button" class="review-filter-btn" data-rev-filter="service">Mokamos paslaugos</button>
-                <button type="button" class="review-filter-btn" data-rev-filter="tfp">TFP projektai</button>
-            </div>
+
 
             <div id="home-reviews-container"></div>
 
@@ -425,7 +422,8 @@
                 <p style="font-size: var(--fs-sm); color: var(--text-muted); margin: 0;">Atsiliepimus gali pateikti tik klientai ir modeliai pagal asmeninį kvietimą el. paštu.</p>
             </div>
         </section>
-    </main>
+    <section class="portfolio-additions container" hidden><h2>Portretai</h2><div class="portrait-grid"></div></section>
+</main>
 
     <footer class="footer-minimal">
         <div class="footer-min-container">
@@ -517,8 +515,8 @@
         }
 
         function renderCard(rev) {
-            const starsCount = Math.max(1, Math.min(5, parseInt(rev.rating, 10) || 5));
-            const stars = '★'.repeat(starsCount) + '☆'.repeat(5 - starsCount);
+            const starsCount = (Number.isInteger(Number(rev.rating)) && rev.rating >= 1 && rev.rating <= 5 ? Number(rev.rating) : 0);
+            const stars = starsCount ? '★'.repeat(starsCount) + '☆'.repeat(5 - starsCount) : '';
             const name = String(rev.clientName || 'Klientas').trim();
             const initial = name.charAt(0).toUpperCase() || 'D';
             const typeLabel = rev.type === 'tfp' ? 'TFP projektas' : 'Mokama paslauga';
@@ -565,7 +563,7 @@
             reviewsSection.style.display = 'block';
             reviewsSection.classList.add('visible');
 
-            const serviceList = approved.filter(r => (r.type || 'service') !== 'tfp');
+            const serviceList = approved.filter(r => r.type === 'service');
             const tfpList = approved.filter(r => r.type === 'tfp');
 
             if (currentCategoryFilter === 'service') {
@@ -645,5 +643,6 @@
         }
     </script>
     <script src="script.js"></script>
+<script type="module" src="portfolio-public.js" data-page="index"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 // Bridges real-time Firestore with local JSON files & Server APIs for rock-solid reliability
 
 import { db, auth } from './firebase-config.js';
-import { collection, onSnapshot, doc, updateDoc, deleteDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
+import { collection, onSnapshot, doc, updateDoc, deleteDoc, deleteField, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
 
 async function requireAdminAuth() {
     const user = auth?.currentUser;
@@ -157,7 +157,7 @@ export async function toggleReviewItem(id, nextVisible) {
 
     let dbError = null;
     try {
-        await updateDoc(doc(db, "reviews", id), { visible: Boolean(nextVisible) });
+        await updateDoc(doc(db, "reviews", id), { visible: Boolean(nextVisible), ...(nextVisible ? {token:deleteField(),orderId:deleteField()} : {}) });
     } catch (dbErr) {
         dbError = dbErr;
         console.error("Firestore toggle error:", dbErr);
@@ -189,4 +189,13 @@ export async function deleteReviewItem(id) {
     if (dbError && !apiOk) {
         throw dbError;
     }
+}
+
+export async function setReviewType(id,type) {
+    if (!['tfp','service'].includes(type)) throw Error('Neteisingas tipas.');
+    const headers=await getAdminAuthHeaders();
+    const response=await fetch('/api/reviews/'+encodeURIComponent(id),{method:'PATCH',headers,body:JSON.stringify({type})});
+    if(!response.ok && response.status!==404)throw Error('Nepavyko išsaugoti tipo.');
+    try {await updateDoc(doc(db,'reviews',id),{type});}
+    catch(e){if(!response.ok || e.code!=='not-found')throw e;}
 }

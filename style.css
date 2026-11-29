@@ -2695,3 +2695,9 @@ main .section-heading-group {
   background: var(--accent) !important;
   border-color: var(--accent) !important;
 }
+
+.portrait-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1.5rem}
+.portrait-grid figure{margin:0}.portrait-grid img{width:100%;height:auto;display:block}.portrait-grid figcaption{padding:.7rem 0}
+@media(prefers-reduced-motion:no-preference){.hero-descriptors{animation:light-words 8s ease-in-out infinite alternate}@keyframes light-words{from{color:#fff}to{color:#e5c89d}}}
+.review-card{overflow-wrap:anywhere;border-top:2px solid #b99e78}
+.package-mark{background:#113939;color:#eee6d9;font:500 1.05rem/1.5 Georgia,serif;letter-spacing:.22em;padding:1.25rem 1.5rem}

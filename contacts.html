@@ -252,8 +252,6 @@
         const successBox = document.getElementById('contact-success');
         const resetBtn = document.getElementById('contact-reset-btn');
 
-        const botToken = "8957388911:AAGGLdEWFqH3hSXUyQKQ5IIt9zYhudkdnT0";
-        const chatId = "7040523282";
 
         if (contactForm) {
             contactForm.addEventListener('submit', async (e) => {
@@ -282,73 +280,7 @@
                         createdAt: serverTimestamp()
                     });
 
-                    try {
-                        const escapeHtml = (str) => String(str).replace(/[&<>"']/g, (ch) => ({
-                            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-                        }[ch]));
-                        const safeName = escapeHtml(nameVal);
-                        const safeStyle = escapeHtml(styleVal);
-                        const safeMsg = escapeHtml(messageVal).replace(/\n/g, '<br>');
 
-                        const ackHtml = `
-                            <div style="font-family: Arial, sans-serif; background-color: #F4F6F5; padding: 30px 15px;">
-                                <div style="max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: 8px; overflow: hidden; border: 1px solid #E8ECEB;">
-                                    <div style="background-color: #113939; padding: 25px; text-align: center; color: #ffffff;">
-                                        <h2 style="margin: 0; font-size: 20px; letter-spacing: 3px; text-transform: uppercase;">DP.PORTFOLIO</h2>
-                                        <div style="font-size: 11px; letter-spacing: 2px; color: #A2BFBD; margin-top: 5px;">Fotografija &amp; Videografija</div>
-                                    </div>
-                                    <div style="padding: 30px 25px; color: #1A2B2B; line-height: 1.6;">
-                                        <h3 style="color: #113939; margin-top: 0;">Sveiki, ${safeName}!</h3>
-                                        <p>Ačiū už Jūsų žinutę. Patvirtiname, kad Jūsų užklausa sėkmingai gauta:</p>
-                                        <div style="background: #F7F6F2; border-left: 3px solid #113939; padding: 12px 16px; margin: 18px 0; border-radius: 4px;">
-                                            <p style="margin: 0 0 6px 0; font-size: 13px; color: #607272;"><strong>Tema:</strong> ${safeStyle}</p>
-                                            <p style="margin: 0; font-size: 14px; color: #113939;"><em>„${safeMsg}“</em></p>
-                                        </div>
-                                        <p>Netrukus susisieksime su Jumis atsakydami į visus klausimus.</p>
-                                        <p style="margin-top: 25px; font-size: 13px; color: #607272;">
-                                            Pagarbiai,<br>
-                                            <strong>DP.PORTFOLIO</strong><br>
-                                            <a href="https://portfolio.dominikphotofficial.lt" style="color: #113939; text-decoration: underline;">portfolio.dominikphotofficial.lt</a>
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-
-                        const ackText = `Sveiki, ${nameVal}!\n\nAčiū už jūsų žinutę. Patvirtiname, kad užklausa gauta:\n- Tema: ${styleVal}\n- Žinutė: ${messageVal}\n\nNetrukus susisieksime atsakydami į jūsų klausimus.\n\n--\nDP.PORTFOLIO\nhttps://portfolio.dominikphotofficial.lt`;
-
-                        await addDoc(collection(db, "mail"), {
-                            to: emailVal,
-                            from: "info@dominikphotofficial.lt",
-                            replyTo: "info@dominikphotofficial.lt",
-                            message: {
-                                from: "DP.PORTFOLIO <info@dominikphotofficial.lt>",
-                                replyTo: "info@dominikphotofficial.lt",
-                                subject: "Gauta Jūsų žinutė | DP.PORTFOLIO",
-                                text: ackText,
-                                html: ackHtml
-                            },
-                            createdAt: serverTimestamp()
-                        });
-                    } catch (mailErr) {
-                        console.warn("Mail queueing error:", mailErr);
-                    }
-
-                    try {
-                        const tgText = `💬 NAUJA ŽINUTĖ IŠ CONTACTS.HTML!\n\n` +
-                            `👤 Vardas: ${nameVal}\n` +
-                            `✉️ El. paštas: ${emailVal}\n` +
-                            `📌 Tema: ${styleVal}\n` +
-                            `📝 Žinutė:\n${messageVal}`;
-
-                        await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ chat_id: chatId, text: tgText })
-                        });
-                    } catch (tgErr) {
-                        console.warn("Telegram trigger error:", tgErr);
-                    }
 
                     contactForm.reset();
                     contactForm.style.display = 'none';
@@ -369,5 +301,6 @@
             });
         }
     </script>
+<script type="module" src="portfolio-public.js" data-page="contacts"></script>
 </body>
 </html>
