@@ -17,6 +17,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../style.css">
     <link rel="icon" type="image/png" href="https://iili.io/fjNLbs4.png">
+
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ImageGallery", "name": "WINTER | LITHUANIA - DP.PORTFOLIO", "description": "WINTER | LITHUANIA. Cirkliškis ir Šventa. Nespalvotos žiemos akimirkos ir ramybė. Fotografas Dominik Šuškevič.", "url": "https://portfolio.dominikphotofficial.lt/albums/winter.html"}</script>
 </head>
 <body class="has-hero series-portraits">
     <header id="main-header">
@@ -72,15 +74,15 @@
         <div class="album-hero-scrim" aria-hidden="true"></div>
         <div class="album-hero-inner">
             <a href="../index.html" class="album-back-link">&larr; Albumai</a>
-            <span class="album-hero-sub">Nespalvota žiema · 2 serijos</span>
-            <h1 class="album-hero-title">WINTER | LITHUANIA</h1>
+            <span class="album-hero-sub" data-copy="winter-1">Nespalvota žiema · 2 serijos</span>
+            <h1 class="album-hero-title" data-copy="winter-2">WINTER | LITHUANIA</h1>
         </div>
     </section>
 
     <section class="album-intro fade-in-up">
         <div class="album-intro-grid">
             <div class="album-intro-copy">
-<h2>WINTER | LITHUANIA</h2>
+<h2 data-copy="winter-3">WINTER | LITHUANIA</h2>
         <div class="divider"></div>
         <p>
             Šis ciklas kviečia sustoti ir pajusti žiemą per nespalvotus kadrus ir tylos estetiką. Nuo Cirkliškio dvaro kasdienybės fragmentų iki laukinių Šventos upės vaizdų. Čia žiema yra ramybė, laukimas ir sniego girgždesys. Pasirinkite seriją peržiūrai.
@@ -118,7 +120,8 @@
                 <h3 class="album-card-title">WINTER | ŠVENTA</h3>
             </a>
         </div>
-    </main>
+    <section class="portfolio-additions container" hidden><h2>Portretai</h2><div class="portrait-grid"></div></section>
+</main>
 
     <section class="album-info-section fade-in-up">
         <div class="album-info-band">
@@ -143,7 +146,7 @@
         <div class="next-album-inner">
             <div>
                 <span class="next-album-kicker">Kitas albumas</span>
-                <h2 class="next-album-title">WINTER | CIRKLIŠKIS</h2>
+                <h2 class="next-album-title" data-copy="winter-4">WINTER | CIRKLIŠKIS</h2>
             </div>
             <span class="next-album-arrow" aria-hidden="true">&rarr;</span>
         </div>
@@ -211,5 +214,6 @@
     </div>
 
     <script src="../script.js"></script>
+<script type="module" src="../portfolio-public.js" data-page="winter"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 // Bridges real-time Firestore with local JSON files & Server APIs for rock-solid reliability
 
 import { db, auth } from './firebase-config.js';
-import { collection, onSnapshot, doc, updateDoc, deleteDoc, addDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
+import { collection, onSnapshot, doc, updateDoc, deleteDoc, deleteField, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
 
 async function requireAdminAuth() {
     const user = auth?.currentUser;
@@ -67,12 +67,29 @@ export async function setReviewsVisibility(showReviews) {
     return savedToFile || !dbError;
 }
 
-export function subscribeReviewsVisibility(callback) {
-    getReviewsVisibility().then(callback);
+export function subscribeReviewsVisibility(callback, type) {
+    if(type){
+        let revision=0;
+        return onSnapshot(doc(db,'settings','reviews'),async snap=>{
+            const current=++revision;
+            if(!snap.exists()){
+                const visible=!snap.metadata.fromCache && await getReviewsVisibility();
+                if(current===revision)callback(visible);
+                return;
+            }
+            const data=snap.data();
+            callback(data.visible!==false && data[type+'Visible']!==false);
+        },()=>{revision++;callback(false);});
+    }
+    let receivedSnapshot = false;
+    getReviewsVisibility().then(visible => {
+        if (!receivedSnapshot) callback(visible);
+    });
 
     try {
         return onSnapshot(doc(db, "settings", "reviews"), (docSnap) => {
             if (docSnap.exists()) {
+                receivedSnapshot = true;
                 const data = docSnap.data();
                 callback(data.visible !== false);
             }
@@ -85,9 +102,10 @@ export function subscribeReviewsVisibility(callback) {
 }
 
 // 2. Reviews Data
-export async function fetchReviewsList() {
+export async function fetchReviewsList(includePrivate = false) {
     try {
-        const res = await fetch('/api/reviews');
+        const headers = includePrivate ? await getAdminAuthHeaders() : {};
+        const res = await fetch('/api/reviews', { headers });
         if (res.ok) {
             return await res.json();
         }
@@ -99,12 +117,13 @@ export async function fetchReviewsList() {
 
 export async function createNewReview(reviewData) {
     const headers = await getAdminAuthHeaders();
+    const docRef = doc(collection(db, "reviews"));
     let fileResult = null;
     try {
         const res = await fetch('/api/reviews', {
             method: 'POST',
             headers,
-            body: JSON.stringify(reviewData)
+            body: JSON.stringify({ ...reviewData, id: docRef.id })
         });
         if (res.ok) {
             const data = await res.json();
@@ -115,13 +134,14 @@ export async function createNewReview(reviewData) {
     }
 
     let dbError = null;
-    let docRef = null;
+    let savedToDb = false;
     try {
-        docRef = await addDoc(collection(db, "reviews"), {
+        await setDoc(docRef, {
             ...reviewData,
             visible: reviewData.visible !== false,
             createdAt: serverTimestamp()
         });
+        savedToDb = true;
     } catch (dbErr) {
         dbError = dbErr;
         console.error("Firestore review add failed:", dbErr);
@@ -131,7 +151,7 @@ export async function createNewReview(reviewData) {
         throw dbError;
     }
 
-    return fileResult || (docRef ? { id: docRef.id, ...reviewData } : null);
+    return fileResult || (savedToDb ? { id: docRef.id, ...reviewData } : null);
 }
 
 export async function toggleReviewItem(id, nextVisible) {
@@ -150,7 +170,7 @@ export async function toggleReviewItem(id, nextVisible) {
 
     let dbError = null;
     try {
-        await updateDoc(doc(db, "reviews", id), { visible: Boolean(nextVisible) });
+        await updateDoc(doc(db, "reviews", id), { visible: Boolean(nextVisible), ...(nextVisible ? {token:deleteField(),orderId:deleteField()} : {}) });
     } catch (dbErr) {
         dbError = dbErr;
         console.error("Firestore toggle error:", dbErr);
@@ -182,4 +202,13 @@ export async function deleteReviewItem(id) {
     if (dbError && !apiOk) {
         throw dbError;
     }
+}
+
+export async function setReviewType(id,type) {
+    if (!['tfp','service'].includes(type)) throw Error('Neteisingas tipas.');
+    const headers=await getAdminAuthHeaders();
+    const response=await fetch('/api/reviews/'+encodeURIComponent(id),{method:'PATCH',headers,body:JSON.stringify({type})});
+    if(!response.ok && response.status!==404)throw Error('Nepavyko išsaugoti tipo.');
+    try {await updateDoc(doc(db,'reviews',id),{type});}
+    catch(e){if(!response.ok || e.code!=='not-found')throw e;}
 }

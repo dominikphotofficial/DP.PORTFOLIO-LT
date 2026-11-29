@@ -193,14 +193,6 @@ window.addEventListener('error', (event) => {
     const isInAlbumsDir = window.location.pathname.includes('/albums/');
     const pathPrefix = isInAlbumsDir ? '../' : './';
 
-    if (!window.trackPageView && !document.getElementById('dp-analytics-script')) {
-        const sc = document.createElement('script');
-        sc.id = 'dp-analytics-script';
-        sc.src = pathPrefix + 'analytics.js';
-        sc.async = true;
-        document.head.appendChild(sc);
-    }
-
     if (!window.mountAlbumFooter && !document.getElementById('dp-album-footer-script')) {
         const scFooter = document.createElement('script');
         scFooter.id = 'dp-album-footer-script';
@@ -210,26 +202,16 @@ window.addEventListener('error', (event) => {
     }
 })();
 
-// Only initialize Cookiebot on official production domain outside iframe
-if (typeof window !== 'undefined' &&
-    window.location.hostname.endsWith('dominikphotofficial.lt') &&
-    window.self === window.top) {
-    if (!document.getElementById('Cookiebot')) {
-        const cbScript = document.createElement('script');
-        cbScript.id = 'Cookiebot';
-        cbScript.src = 'https://consent.cookiebot.com/uc.js';
-        cbScript.setAttribute('data-cbid', '06c15308-ea25-4737-9b50-13705638aa99');
-        cbScript.setAttribute('data-blockingmode', 'auto');
-        cbScript.type = 'text/javascript';
-        if (document.head.firstChild) {
-            document.head.insertBefore(cbScript, document.head.firstChild);
-        } else {
-            document.head.appendChild(cbScript);
-        }
+// The DOM is ready at "interactive", before deferred modules finish loading.
+function onDocumentParsed(init) {
+    if (document.readyState === "loading") {
+        document.addEventListener("readystatechange", init, { once: true });
+    } else {
+        init();
     }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+onDocumentParsed(() => {
     const header = document.getElementById("main-header") || document.querySelector("header");
     const heroScroll = document.querySelector(".hero-scroll");
     const heroProgress = document.querySelector(".hero-progress");
@@ -699,72 +681,32 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }, 1500);
 
-    // Subtle Scroll Reveal (600ms, once only, 80ms batch row stagger)
-    if (!prefersReducedMotion) {
-        document.querySelectorAll("main .page-section, main .card-surface, main .section-heading-group").forEach(el => {
-            if (el.classList.contains("fade-in-up") || el.classList.contains("reveal")) return;
-            const rect = el.getBoundingClientRect();
-            if (rect.top > window.innerHeight * 0.96) {
-                el.classList.add("reveal");
-            }
-        });
-    }
-
-    const revealEls = document.querySelectorAll(".fade-in-up, .reveal");
-    if (prefersReducedMotion) {
-        revealEls.forEach(el => el.classList.add("visible"));
-    } else {
+    // Leave content visible by default. Only animate offscreen, measurable elements.
+    if (!prefersReducedMotion && 'IntersectionObserver' in window) {
         const observer = new IntersectionObserver((entries, obs) => {
-            const visibleBatch = entries.filter(e => e.isIntersecting);
             let cardStep = 0;
-            visibleBatch.forEach(entry => {
-                const el = entry.target;
+            entries.filter(entry => entry.isIntersecting).forEach(({ target: el }) => {
                 const isGridUnit = el.classList.contains("album-card") || el.classList.contains("gallery-item");
                 if (isGridUnit) {
-                    el.style.transitionDelay = `${Math.min(cardStep, 3) * 80}ms`;
-                    cardStep++;
-                }
-                el.classList.add("visible");
-                obs.unobserve(el);
-                if (isGridUnit) {
+                    el.style.transitionDelay = `${Math.min(cardStep++, 3) * 80}ms`;
                     setTimeout(() => { el.style.transitionDelay = ""; }, 900);
                 }
+                el.classList.remove("reveal-pending");
+                obs.unobserve(el);
             });
-        }, {
-            threshold: 0.06,
-            rootMargin: "0px 0px -32px 0px"
         });
 
-        revealEls.forEach(el => {
+        const targets = ".fade-in-up, .reveal, main .page-section, main .card-surface, main .section-heading-group";
+        document.querySelectorAll(targets).forEach(el => {
+            if (el.classList.contains("visible")) return;
             const rect = el.getBoundingClientRect();
-            if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
-                el.classList.add("visible");
-            } else {
+            if (rect.height > 0 && rect.top >= window.innerHeight) {
                 observer.observe(el);
+                el.classList.add("reveal-pending");
             }
         });
     }
 
-    // Track album card clicks cleanly
-    document.querySelectorAll(".album-card").forEach(card => {
-        card.addEventListener("click", () => {
-            const title = card.querySelector(".album-card-title, h2, h3, .album-title")?.innerText?.trim() || "Album";
-            const link = card.getAttribute("href") || "";
-            if (window.trackAlbumOpen) {
-                window.trackAlbumOpen(link, title);
-            }
-        });
-    });
-
-    // Generic form submission tracking
-    document.querySelectorAll("form").forEach(form => {
-        if (form.id === 'tfp-booking-form') return;
-        form.addEventListener('submit', function() {
-            if (window.trackFormSubmission) {
-                window.trackFormSubmission(form.id || 'general_form', { form_name: form.getAttribute('name') || form.id || 'Web Form' });
-            }
-        });
-    });
 });
 
 // Auto-scrolling responsive carousel for Reviews sections (mobile swipe + desktop multi-card)
@@ -955,12 +897,6 @@ document.addEventListener("DOMContentLoaded", () => {
         document.querySelectorAll('.reviews-grid').forEach(setupGridCarousel);
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', scanAndSetupAll);
-    } else {
-        scanAndSetupAll();
-    }
-
     window.addEventListener('resize', () => {
         document.querySelectorAll('.reviews-grid').forEach(grid => {
             const state = carouselStates.get(grid);
@@ -971,56 +907,43 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Watch dynamic renders and category filter toggles in Reviews sections
-    const observeReviewsContainers = () => {
-        const observer = new MutationObserver((mutations) => {
-            let needsRescan = false;
-            for (const m of mutations) {
-                if (m.type === 'childList') {
-                    needsRescan = true;
-                    break;
-                }
-                if (m.type === 'attributes' && m.target && m.target.classList && m.target.classList.contains('review-card')) {
-                    const grid = m.target.closest('.reviews-grid');
-                    if (grid) setupGridCarousel(grid);
+    onDocumentParsed(() => {
+        scanAndSetupAll();
+        if (!('MutationObserver' in window)) return;
+
+        // Refresh only grids whose cards or visibility changed. Carousel controls
+        // are also inside the review section, but their mutations are not inputs.
+        const observer = new MutationObserver(mutations => {
+            const dirtyGrids = new Set();
+            for (const { type, target, addedNodes } of mutations) {
+                if (type === 'attributes') {
+                    if (target.matches('.reviews-section')) {
+                        target.querySelectorAll('.reviews-grid').forEach(grid => dirtyGrids.add(grid));
+                    } else if (target.matches('.review-card') && target.parentElement?.matches('.reviews-grid')) {
+                        dirtyGrids.add(target.parentElement);
+                    }
+                } else if (target.matches('.reviews-grid')) {
+                    dirtyGrids.add(target);
+                } else {
+                    addedNodes.forEach(node => {
+                        if (node.nodeType !== Node.ELEMENT_NODE || node.closest('.reviews-carousel-controls')) return;
+                        if (node.matches('.reviews-grid')) dirtyGrids.add(node);
+                        node.querySelectorAll('.reviews-grid').forEach(grid => dirtyGrids.add(grid));
+                    });
                 }
             }
-            if (needsRescan) scanAndSetupAll();
+            dirtyGrids.forEach(grid => {
+                if (grid.isConnected) setupGridCarousel(grid);
+            });
         });
 
-        ['reviews', 'tfp-reviews-section'].forEach(secId => {
-            const el = document.getElementById(secId);
-            if (el) {
-                observer.observe(el, {
-                    childList: true,
-                    subtree: true,
-                    attributes: true,
-                    attributeFilter: ['style']
-                });
-            }
+        document.querySelectorAll('#reviews, #tfp-reviews-section').forEach(section => {
+            observer.observe(section, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['style']
+            });
         });
-    };
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', observeReviewsContainers);
-    } else {
-        observeReviewsContainers();
-    }
-})();
-
-// Brevo Conversations Widget (only on public pages, excluded on admin panel)
-(function initBrevoConversationsWidget() {
-    if (typeof window === 'undefined' || typeof document === 'undefined') return;
-    if (window.location.pathname.includes('admin')) return;
-    if (window.BrevoConversationsID || document.getElementById('brevo-conversations-sdk')) return;
-
-    window.BrevoConversationsID = '6abf8822f1b78fd3650ba0d3';
-    window.BrevoConversations = window.BrevoConversations || function() {
-        (window.BrevoConversations.q = window.BrevoConversations.q || []).push(arguments);
-    };
-    const s = document.createElement('script');
-    s.id = 'brevo-conversations-sdk';
-    s.async = true;
-    s.src = 'https://conversations-widget.brevo.com/brevo-conversations.js';
-    if (document.head) document.head.appendChild(s);
+    });
 })();

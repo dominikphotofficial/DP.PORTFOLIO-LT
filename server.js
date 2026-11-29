@@ -3,13 +3,12 @@ import path from 'path';
 import fs from 'fs';
 import https from 'https';
 import { fileURLToPath } from 'url';
-import { buildEmail } from './email-templates.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 const HOST = '0.0.0.0';
 
 // 🔒 Firebase Auth System Endpoints Proxy (/__/auth/* and /_/auth/*: /handler, /iframe, /action, etc.)
@@ -120,7 +119,8 @@ app.get('/api/reviews-visibility', (req, res) => {
     res.json(config);
 });
 
-app.post('/api/reviews-visibility', (req, res) => {
+app.post('/api/reviews-visibility', async (req, res) => {
+    if (!await hasReviewPermission(req, 'Atsiliepimai')) return res.status(403).json({ success: false, error: 'Forbidden' });
     const { showReviews } = req.body;
     const newConfig = {
         showReviews: typeof showReviews === 'boolean' ? showReviews : true,
@@ -134,9 +134,10 @@ app.post('/api/reviews-visibility', (req, res) => {
     }
 });
 
-app.get('/api/reviews', (req, res) => {
+app.get('/api/reviews', async (req, res) => {
     const reviews = readJsonFile(REVIEWS_FILE, []);
-    res.json(reviews);
+    const isAdmin = await hasReviewPermission(req, 'Atsiliepimai');
+    res.json(isAdmin ? reviews : reviews.filter(review => review.visible === true).map(({ token, orderId, ...review }) => review));
 });
 
 const FIREBASE_CONFIG_FILE = path.join(__dirname, 'firebase-applet-config.json');
@@ -162,6 +163,25 @@ async function verifyFirebaseIdToken(req) {
     }
 }
 
+// Keep the file-backed API aligned with the Firestore owner/team permissions.
+async function hasReviewPermission(req, permission) {
+    const user = await verifyFirebaseIdToken(req);
+    if (!user) return false;
+    const owners = ['dominikphotofficial.lt@gmail.com', 'dominik.suskevic@gmail.com', 'info@dominikphotofficial.lt'];
+    if (owners.includes(String(user.email || '').toLowerCase())) return true;
+    if (!user.localId || !firebaseAppletConfig.projectId || !firebaseAppletConfig.firestoreDatabaseId) return false;
+    try {
+        const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(firebaseAppletConfig.projectId)}/databases/${encodeURIComponent(firebaseAppletConfig.firestoreDatabaseId)}/documents/admin_team/${encodeURIComponent(user.localId)}`;
+        const resp = await fetch(url, { headers: { Authorization: req.headers.authorization } });
+        if (!resp.ok) return false;
+        const fields = (await resp.json())?.fields || {};
+        const permissions = fields.permissions?.arrayValue?.values || [];
+        return fields.active?.booleanValue === true && permissions.some(value => value.stringValue === 'all' || value.stringValue === permission);
+    } catch {
+        return false;
+    }
+}
+
 async function verifyRedeemedReviewToken(token, expectedReviewId) {
     if (!token || !/^[A-Za-z0-9_-]{8,128}$/.test(token)) return false;
     if (!firebaseAppletConfig.projectId || !firebaseAppletConfig.firestoreDatabaseId) return false;
@@ -175,7 +195,7 @@ async function verifyRedeemedReviewToken(token, expectedReviewId) {
         const storedReviewId = fields.reviewId?.stringValue || '';
         const isUsed = fields.used?.booleanValue === true;
         if (storedToken !== token || !isUsed) return false;
-        if (expectedReviewId && storedReviewId && storedReviewId !== expectedReviewId) return false;
+        if (!expectedReviewId || storedReviewId !== expectedReviewId) return false;
         return true;
     } catch {
         return false;
@@ -184,7 +204,7 @@ async function verifyRedeemedReviewToken(token, expectedReviewId) {
 
 app.post('/api/reviews', async (req, res) => {
     const body = req.body || {};
-    const adminUser = await verifyFirebaseIdToken(req);
+    const adminUser = await hasReviewPermission(req, 'Atsiliepimai');
     const token = String(body.token || '').trim();
     const reviewId = String(body.id || '').trim();
 
@@ -221,79 +241,39 @@ app.post('/api/reviews', async (req, res) => {
         createdAt: new Date().toISOString()
     };
     reviews.unshift(newReview);
-    writeJsonFile(REVIEWS_FILE, reviews);
+    if (!writeJsonFile(REVIEWS_FILE, reviews)) return res.status(500).json({ success: false, error: 'Could not save review' });
     res.json({ success: true, review: newReview });
 });
 
-app.patch('/api/reviews/:id', (req, res) => {
+app.patch('/api/reviews/:id', async (req, res) => {
+    if (!await hasReviewPermission(req, 'Atsiliepimai')) return res.status(403).json({ success: false, error: 'Forbidden' });
     const reviews = readJsonFile(REVIEWS_FILE, []);
     const { id } = req.params;
     const index = reviews.findIndex(r => r.id === id);
     if (index !== -1) {
+        if (['service','tfp'].includes(req.body.type)) reviews[index].type=req.body.type;
         if (typeof req.body.visible === 'boolean') {
             reviews[index].visible = req.body.visible;
         }
-        writeJsonFile(REVIEWS_FILE, reviews);
+        if (!writeJsonFile(REVIEWS_FILE, reviews)) return res.status(500).json({ success: false, error: 'Could not save review' });
         res.json({ success: true, review: reviews[index] });
     } else {
         res.status(404).json({ success: false, error: 'Review not found' });
     }
 });
 
-app.delete('/api/reviews/:id', (req, res) => {
+app.delete('/api/reviews/:id', async (req, res) => {
+    if (!await hasReviewPermission(req, 'Trinimas')) return res.status(403).json({ success: false, error: 'Forbidden' });
     let reviews = readJsonFile(REVIEWS_FILE, []);
     const { id } = req.params;
     reviews = reviews.filter(r => r.id !== id);
-    writeJsonFile(REVIEWS_FILE, reviews);
+    if (!writeJsonFile(REVIEWS_FILE, reviews)) return res.status(500).json({ success: false, error: 'Could not delete review' });
     res.json({ success: true });
 });
 
 // -----------------------------------------------------------------------------
 // Private Booking Confirmation Email Builder (uses server-side env payment vars)
 // -----------------------------------------------------------------------------
-app.post('/api/booking-confirmation-email', (req, res) => {
-    try {
-        const body = req.body || {};
-        const name = String(body.name || body.clientName || '').trim();
-        const email = String(body.email || '').trim();
-        if (!name || !email) {
-            return res.status(400).json({ success: false, error: 'Trūksta kliento vardo arba el. pašto' });
-        }
-
-        const templateType = body.templateType === 'ServiceConfirmed' ? 'ServiceConfirmed' : 'ServiceNew';
-        const lang = ['lt', 'en', 'ru'].includes(body.lang) ? body.lang : 'lt';
-
-        const paymentDetails = {
-            recipient: process.env.PAYMENT_RECIPIENT || '',
-            iban: process.env.PAYMENT_IBAN || '',
-            bank: process.env.PAYMENT_BANK || '',
-            paypal: process.env.PAYMENT_PAYPAL || ''
-        };
-
-        const built = buildEmail(templateType, lang, {
-            name,
-            serviceName: body.serviceName || '',
-            finalPrice: body.finalPrice,
-            depositAmount: body.depositAmount,
-            remainingAmount: body.remainingAmount,
-            paymentMethod: body.paymentMethod || 'Bank Transfer',
-            date_time: body.date_time || '',
-            location: body.location || '',
-            paymentDetails
-        });
-
-        return res.json({
-            success: true,
-            subject: built.subject,
-            text: built.text,
-            html: built.html
-        });
-    } catch (error) {
-        console.error('Error building booking confirmation email:', error);
-        return res.status(500).json({ success: false, error: 'Nepavyko paruošti el. laiško šablono' });
-    }
-});
-
 // API 404 handler - prevents returning HTML for API requests
 app.use('/api', (req, res) => {
     res.status(404).json({ success: false, error: `API maršrutas nerastas: ${req.method} ${req.originalUrl}` });
@@ -328,7 +308,7 @@ app.get(['/albums/frozen-time', '/albums/frozen-time.html', '/album/frozen-time'
 });
 
 // Serve core assets (CSS/JS) requested from inside /albums/ directory to prevent any 404s
-app.get('/albums/:file(style\\.css|script\\.js|album-footer\\.js|analytics\\.js)', (req, res) => {
+app.get('/albums/:file(style\\.css|script\\.js|album-footer\\.js)', (req, res) => {
     res.sendFile(path.join(__dirname, req.params.file));
 });
 
@@ -337,6 +317,7 @@ app.get(['/albums/:slug', '/album/:slug'], (req, res, next) => {
     let slug = req.params.slug;
     if (slug.endsWith('.html')) slug = slug.slice(0, -5);
 
+    if (!/^[a-z0-9-]+$/i.test(slug)) return next();
     const albumFile = path.join(__dirname, 'albums', `${slug}.html`);
     if (fs.existsSync(albumFile)) {
         return res.sendFile(albumFile);
@@ -352,7 +333,16 @@ app.get(['/albums/:slug', '/album/:slug'], (req, res, next) => {
     next();
 });
 
+// Review storage contains pending reviews and invitation tokens; expose it only through the API.
+app.get(['/reviews.json', '/reviews-visibility.json'], (req, res) => res.sendStatus(404));
+
 // Serve static files with html extension support
+app.use((req,res,next)=>{
+    let asset;
+    try { asset=decodeURIComponent(req.path); } catch {return res.sendStatus(400);}
+    if (asset==='/' || asset==='/assets/dominik-portretas.jpg' || /^\/[a-z0-9-]+$/.test(asset) || asset==='/firebase-applet-config.json' || /^\/(?:[a-z0-9-]+\.(?:html|css|js)|albums\/[a-z0-9-]+\.html|portfolio-fields\.json|robots\.txt|sitemap\.xml)$/.test(asset)) return next();
+    return res.sendStatus(404);
+});
 app.use(express.static(__dirname, {
     extensions: ['html', 'htm']
 }));
