@@ -33,6 +33,7 @@ Svetainė sukurta nenaudojant sunkių karkasų (Frameworks), siekiant maksimalau
 * **Vanilla JavaScript:** Optimizuoti skriptai preloaderiui, navigacijai, sklandžiam slinkimui ir Lightbox valdymui.
 * **Flatpickr (v4):** Elegantiškas, pagal „Gracious Light“ stilių modifikuotas datų ir laiko parinkimo kalendorius su lietuvių kalbos palaikymu.
 * **Formspree:** Saugus ir patikimas registracijos formos duomenų apdorojimas nenaudojant backend serverio.
+* **Cookiebot:** Profesionalus ir ES teisinius reikalavimus (GDPR) atitinkantis slapukų bei privatumo valdymas.
 
 ---
 
@@ -47,4 +48,4 @@ Svetainė sukurta nenaudojant sunkių karkasų (Frameworks), siekiant maksimalau
 ├── tfp-booking.html         # TFP Fotosesijų registracijos puslapis su kalendoriumi
 ├── style.css                # Pagrindinis „Gracious Light“ stilių failas (kintamieji, animacijos)
 ├── script.js                # Puslapio interaktyvumo, preloaderio ir Lightbox logika
-└── albums/                  # Atskiri fotografijų albumų puslapiai (pvz., car-meet-2026-05-26.html)
+└── albums/                  # Atskiri fotografijų albumų puslapiai (pvz., car-meet-kaunas.html)

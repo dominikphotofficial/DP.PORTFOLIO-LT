@@ -133,7 +133,6 @@
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;
         }
-        .tabs{flex-wrap:wrap}
         .tab-btn {
             background: transparent;
             border: none;
@@ -770,19 +769,7 @@
             .vmi-journal-doc tr { page-break-inside: avoid !important; break-inside: avoid !important; }
             [contenteditable="true"] { border-bottom: none !important; background: transparent !important; outline: none !important; }
         }
-@media screen and (max-width:768px){.admin-container button,.modal-overlay button{min-height:44px}.doc-preview-tabs,.quick-tool-item,.quick-tool-item>div,.req-actions,.doc-preview-header{flex-wrap:wrap}.doc-a4-sheet{min-width:0}.req-body>*,.admin-container select,.admin-container input,.modal-content{min-width:0;max-width:100%;box-sizing:border-box}.admin-container,.modal-content{overflow-wrap:anywhere}.admin-container .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media screen and (max-width:768px) {
-.tab-content :is(.vmi-table,.audit-log-table,.sheets-table),.tab-content :is(.vmi-table,.audit-log-table,.sheets-table) :is(tbody,tr,td){display:block;width:100%!important;min-width:0!important;box-sizing:border-box;white-space:normal!important}
-.tab-content :is(.vmi-table,.audit-log-table,.sheets-table) thead{display:none}
-.tab-content :is(.vmi-table,.audit-log-table,.sheets-table) td::before{content:attr(data-label);display:block;font-weight:bold}
-}.doc-preview-header #ready-pdf{color:#fff;padding:12px;border:1px solid currentColor}
-@media (max-width:768px){
- .admin-container .tabs.mobile-open{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
- .admin-container .tab-btn{padding:8px;font-size:.82rem}
- .request-card,.stat-box,.admin-header-bar{padding:12px}
- .admin-container .filter-pills{gap:4px}
-}
-</style>
+    </style>
 </head>
 <body>
     <header id="main-header">
@@ -1216,10 +1203,6 @@
         </div>
 
         <div id="reviews-tab" class="tab-content">
-            <fieldset class="content-editor"><legend>Rodyti atsiliepimus puslapyje</legend>
-                <label><input type="checkbox" disabled id="show-service-reviews"> Mokamos paslaugos</label>
-                <label><input type="checkbox" disabled id="show-tfp-reviews"> TFP registracija</label>
-            </fieldset>
             <!-- Master Website Reviews Visibility Control -->
             <div class="request-card" style="margin-bottom: 25px; border-left: 4px solid var(--accent-color); background: #FAFBFB; padding: 22px 25px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
@@ -1242,7 +1225,7 @@
             </div>
 
             <div class="request-card" style="margin-bottom: 30px; border-top: 4px solid var(--accent-color);">
-                <h3 style="font-family: var(--font-heading); text-transform: uppercase; letter-spacing: 2px; color: var(--accent-color); margin-top: 0; margin-bottom: 16px;">Pridėti naują atsiliepimą</h3>
+                <h3 style="font-family: var(--font-heading); text-transform: uppercase; letter-spacing: 2px; color: var(--accent-color); margin-top: 0; margin-bottom: 16px;">Pridėti Naują Atsiliepimą</h3>
 
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-bottom: 18px;">
                     <div>
@@ -1283,7 +1266,7 @@
 
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
                     <label style="display: flex; align-items: center; gap: 10px; font-family: var(--font-body); font-size: 0.95rem; cursor: pointer;">
-                        <input type="checkbox" id="new-rev-visible" style="width: 18px; height: 18px;">
+                        <input type="checkbox" id="new-rev-visible" checked style="width: 18px; height: 18px;">
                         <span>Rodyti svetainėje</span>
                     </label>
                     <button type="button" id="save-review-btn" class="admin-btn">Išsaugoti Atsiliepimą</button>
@@ -2121,9 +2104,9 @@
             <textarea id="modal-text" class="admin-select" style="height: 150px; margin-bottom: 20px; line-height: 1.6;"></textarea>
 
             <div id="modal-link-container" class="modal-section-box" style="display: none;">
-                <label class="field-label">Privačios kliento galerijos nuoroda</label>
+                <label class="field-label">Wfolio albumo nuoroda (Galerija klientui)</label>
                 <input type="url" id="modal-gallery-link" class="admin-select" placeholder="https://..." style="margin-bottom: 5px;">
-                <span style="font-size: 13px; color: #666;">Ši nuoroda laiške pavirs į mygtuką „Atidaryti galeriją“.</span>
+                <span style="font-size: 13px; color: #666;">Ši nuoroda laiške pavirs į mygtuką „Atidaryti Wfolio galeriją“.</span>
             </div>
 
             <div id="modal-receipt-container" class="modal-section-box" style="display: none;">
@@ -2224,9 +2207,8 @@
                         Redaguoti Šabloną: <strong id="edit-mode-status-text" style="color: #FFD54F;">IŠJUNGTA</strong>
                     </button>
                     <button type="button" class="admin-btn" onclick="saveCurrentDocAsTemplate()" style="background: #2E7D32; padding: 6px 14px; font-size: 0.78rem; display: inline-flex; align-items: center; gap: 5px; border-color: #2E7D32;">
-                        Išsaugoti dokumentą
+                        Išsaugoti Šabloną
                     </button>
-                    <button type="button" class="admin-btn-outline" onclick="loadSavedDocument()">Atverti išsaugotą kopiją</button>
                     <button type="button" class="admin-btn-outline" onclick="resetCurrentDocTemplate()" style="padding: 6px 12px; font-size: 0.78rem; border-color: #999;">
                         Atstatyti Standartą
                     </button>
@@ -2340,7 +2322,6 @@
 
         import { db, auth, storage, googleProvider, firebaseConfig, getAuthActionSettings } from './firebase-config.js';
         import { getReviewsVisibility, setReviewsVisibility, subscribeReviewsVisibility, fetchReviewsList, createNewReview, toggleReviewItem, deleteReviewItem } from './reviews-manager.js';
-        import { escapeReviewText as escapeReview, safeReviewLink } from './review-render-utils.js';
         import { collection, query, orderBy, onSnapshot, doc, getDoc, getDocs, where, updateDoc, deleteDoc, addDoc, setDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
         import { signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, onAuthStateChanged, sendPasswordResetEmail, GoogleAuthProvider, updatePassword, updateEmail, verifyBeforeUpdateEmail, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-auth.js";
         import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-storage.js";
@@ -3029,93 +3010,6 @@
         logoutBtn?.addEventListener('click', handleLogout);
         logoutBtnInner?.addEventListener('click', handleLogout);
 
-        async function syncTeamMemberActivation(user, fallbackEmail = '', explicitName = '') {
-            if (!user || !user.uid) return { found: false, blocked: false, session: null };
-            const userEmail = (user.email || fallbackEmail || '').toLowerCase().trim();
-            if (!userEmail) return { found: false, blocked: false, session: null };
-
-            const matchedDocs = new Map();
-            const uidSnap = await getDoc(doc(db, "admin_team", user.uid)).catch(() => null);
-            if (uidSnap && uidSnap.exists()) {
-                matchedDocs.set(uidSnap.id, { id: uidSnap.id, ...uidSnap.data() });
-            }
-
-            try {
-                const qTeam = query(collection(db, "admin_team"), where("email", "==", userEmail));
-                const teamSnap = await getDocs(qTeam);
-                teamSnap.forEach(d => {
-                    const data = d.data();
-                    if (data.email && data.email.toLowerCase().trim() === userEmail) {
-                        matchedDocs.set(d.id, { id: d.id, ...data });
-                    }
-                });
-            } catch (err) {
-                console.warn("Team email query notice:", err);
-            }
-
-            if (matchedDocs.size === 0) {
-                return { found: false, blocked: false, session: null };
-            }
-
-            const docsList = Array.from(matchedDocs.values());
-            if (docsList.some(d => d.active === false)) {
-                return { found: false, blocked: true, session: null };
-            }
-
-            const primary = matchedDocs.get(user.uid) || docsList.find(d => d.status === 'active') || docsList[0];
-            const invitedSource = docsList.find(d => d.id !== user.uid) || primary;
-            const resolvedName = (explicitName || '').trim() || primary.name || invitedSource.name || user.displayName || userEmail;
-            const resolvedRole = primary.role || invitedSource.role || 'manager';
-            const resolvedPermissions = Array.isArray(primary.permissions) && primary.permissions.length > 0
-                ? primary.permissions
-                : (Array.isArray(invitedSource.permissions) ? invitedSource.permissions : []);
-
-            const targetData = {
-                ...(invitedSource.id !== user.uid ? {inviteId: invitedSource.id} : {}),
-                uid: user.uid,
-                name: resolvedName,
-                email: userEmail,
-                role: resolvedRole,
-                permissions: resolvedPermissions,
-                active: true,
-                status: 'active',
-                createdAt: primary.createdAt || invitedSource.createdAt || serverTimestamp(),
-                lastLoginAt: serverTimestamp(),
-                updatedAt: serverTimestamp()
-            };
-
-            const duplicateIds = docsList.map(d => d.id).filter(docId => docId !== user.uid);
-            const uidNeedsSync = !matchedDocs.has(user.uid) || primary.status === 'invited' || !primary.uid || duplicateIds.length > 0;
-
-            if (uidNeedsSync) {
-                try {
-                    const batch = writeBatch(db);
-                    batch.set(doc(db, "admin_team", user.uid), targetData, { merge: true });
-                    duplicateIds.forEach(dupId => {
-                        batch.delete(doc(db, "admin_team", dupId));
-                    });
-                    await batch.commit();
-                } catch (batchErr) {
-                    console.warn("Batch deduplication fallback:", batchErr);
-                    await setDoc(doc(db, "admin_team", user.uid), targetData, { merge: true }).catch(() => {});
-                    for (const dupId of duplicateIds) {
-                        await deleteDoc(doc(db, "admin_team", dupId)).catch(() => {});
-                    }
-                }
-            }
-
-            return {
-                found: true,
-                blocked: false,
-                session: {
-                    name: resolvedName,
-                    email: userEmail,
-                    role: resolvedRole,
-                    permissions: resolvedPermissions
-                }
-            };
-        }
-
         // Saugus Auth būsenos valdymas su 2FA apsauga
         onAuthStateChanged(auth, async (user) => {
             const btn = document.getElementById('admin-login-email-btn');
@@ -3161,7 +3055,91 @@
                     return;
                 }
 
+        async function syncTeamMemberActivation(user, fallbackEmail = '', explicitName = '') {
+            if (!user || !user.uid) return { found: false, blocked: false, session: null };
+            const userEmail = (user.email || fallbackEmail || '').toLowerCase().trim();
+            if (!userEmail) return { found: false, blocked: false, session: null };
 
+            const matchedDocs = new Map();
+            const uidSnap = await getDoc(doc(db, "admin_team", user.uid)).catch(() => null);
+            if (uidSnap && uidSnap.exists()) {
+                matchedDocs.set(uidSnap.id, { id: uidSnap.id, ...uidSnap.data() });
+            }
+
+            try {
+                const qTeam = query(collection(db, "admin_team"), where("email", "==", userEmail));
+                const teamSnap = await getDocs(qTeam);
+                teamSnap.forEach(d => {
+                    const data = d.data();
+                    if (data.email && data.email.toLowerCase().trim() === userEmail) {
+                        matchedDocs.set(d.id, { id: d.id, ...data });
+                    }
+                });
+            } catch (err) {
+                console.warn("Team email query notice:", err);
+            }
+
+            if (matchedDocs.size === 0) {
+                return { found: false, blocked: false, session: null };
+            }
+
+            const docsList = Array.from(matchedDocs.values());
+            if (docsList.some(d => d.active === false)) {
+                return { found: false, blocked: true, session: null };
+            }
+
+            const primary = matchedDocs.get(user.uid) || docsList.find(d => d.status === 'active') || docsList[0];
+            const invitedSource = docsList.find(d => d.id !== user.uid) || primary;
+            const resolvedName = (explicitName || '').trim() || primary.name || invitedSource.name || user.displayName || userEmail;
+            const resolvedRole = primary.role || invitedSource.role || 'manager';
+            const resolvedPermissions = Array.isArray(primary.permissions) && primary.permissions.length > 0
+                ? primary.permissions
+                : (Array.isArray(invitedSource.permissions) ? invitedSource.permissions : []);
+
+            const targetData = {
+                uid: user.uid,
+                name: resolvedName,
+                email: userEmail,
+                role: resolvedRole,
+                permissions: resolvedPermissions,
+                active: true,
+                status: 'active',
+                createdAt: primary.createdAt || invitedSource.createdAt || serverTimestamp(),
+                lastLoginAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+            };
+
+            const duplicateIds = docsList.map(d => d.id).filter(docId => docId !== user.uid);
+            const uidNeedsSync = !matchedDocs.has(user.uid) || primary.status === 'invited' || !primary.uid || duplicateIds.length > 0;
+
+            if (uidNeedsSync) {
+                try {
+                    const batch = writeBatch(db);
+                    batch.set(doc(db, "admin_team", user.uid), targetData, { merge: true });
+                    duplicateIds.forEach(dupId => {
+                        batch.delete(doc(db, "admin_team", dupId));
+                    });
+                    await batch.commit();
+                } catch (batchErr) {
+                    console.warn("Batch deduplication fallback:", batchErr);
+                    await setDoc(doc(db, "admin_team", user.uid), targetData, { merge: true }).catch(() => {});
+                    for (const dupId of duplicateIds) {
+                        await deleteDoc(doc(db, "admin_team", dupId)).catch(() => {});
+                    }
+                }
+            }
+
+            return {
+                found: true,
+                blocked: false,
+                session: {
+                    name: resolvedName,
+                    email: userEmail,
+                    role: resolvedRole,
+                    permissions: resolvedPermissions
+                }
+            };
+        }
 
                 if (isOwner) {
                     unlockDashboard({
@@ -4116,10 +4094,6 @@
             updateSheetsDataCounts();
         }
 
-        function htmlRecord(record) {
-            return Object.fromEntries(Object.entries(record).map(([key,value]) =>
-                [key,typeof value === 'string' ? escapeReview(value) : value]));
-        }
         function formatLinks(text) {
             if(!text) return '-';
             const urlRegex = /(https?:\/\/[^\s]+)/g;
@@ -4135,17 +4109,6 @@
         // ==============================================================================
         // TFP UŽKLAUSŲ VALDYMAS IR FILTRAVIMAS
         // ==============================================================================
-        document.addEventListener('click', async event => {
-            const button = event.target.closest('.private-reference');
-            if (!button) return;
-            try {
-                const url = await getDownloadURL(ref(storage, button.dataset.path));
-                const link = document.createElement('a');
-                link.href = url; link.target = '_blank'; link.rel = 'noopener'; link.textContent = 'Peržiūrėti nuotrauką ↗';
-                button.replaceWith(link);
-            } catch { showToast('Nepavyko atverti nuotraukos.', 'error'); }
-        });
-
         function renderTFPList() {
             const list = document.getElementById('tfp-list');
             if (!list) return;
@@ -4192,8 +4155,7 @@
                 return;
             }
 
-            filtered.forEach(raw => {
-                const data = htmlRecord(raw);
+            filtered.forEach(data => {
                 const reqDiv = document.createElement('div');
                 reqDiv.className = 'request-card';
                 reqDiv.id = `card-tfp-${data.id}`;
@@ -4206,11 +4168,7 @@
                             <div class="photos-grid">
                     `;
                     data.reference_photos.forEach(url => {
-                        if (/^(service|tfp)_references\/[a-zA-Z0-9._-]+$/.test(url)) {
-                            photosHtml += `<button class="private-reference" data-path="${escapeReview(url)}">Atverti nuotrauką</button>`;
-                        } else if (safeReviewLink(url)) {
-                            photosHtml += `<a href="${escapeReview(safeReviewLink(url))}" target="_blank" rel="noopener">Atverti nuotrauką</a>`;
-                        }
+                        photosHtml += `<a href="${url}" target="_blank" class="photo-thumb-link"><img src="${url}" alt="Kliento nuotrauka" class="photo-thumb-img"></a>`;
                     });
                     photosHtml += '</div></div>';
                 }
@@ -4249,11 +4207,9 @@
 
                     <div class="req-body">
                         <div class="req-info-block">
-                            <p><b>Nuotraukų viešinimas:</b> ${data.publicationConsent === true ? 'Leidžiama' : data.publicationConsent === false ? 'Neleidžiama' : 'Leidimas negautas'}</p>
-                            ${isOwnerAccount(auth.currentUser?.email || '') ? `<button type="button" class="admin-btn-outline" data-gallery-order="${data.id}" data-gallery-kind="tfp_requests">Sukurti nuorodą iš nuotraukų</button>` : ''}
                             <p><b>Fotosesijos idėja:</b> ${data.idea || '-'}</p>
                             <p><b>Papildoma informacija / Nuorodos:</b> ${formatLinks(data.extra_info)}</p>
-                            ${data.galleryUrl ? `<p style="margin-top:10px;"><a href="${data.galleryUrl}" target="_blank" style="color:var(--accent-color); font-weight:600; text-decoration:underline;">Kliento galerijos nuoroda</a></p>` : ''}
+                            ${data.galleryUrl ? `<p style="margin-top:10px;"><a href="${data.galleryUrl}" target="_blank" style="color:var(--accent-color); font-weight:600; text-decoration:underline;">Išsiųsta galerijos nuoroda</a></p>` : ''}
                         </div>
                         <div>
                             <label class="field-label">Data ir laikas (24h formatas)</label>
@@ -4448,8 +4404,7 @@
                 return;
             }
 
-            filtered.forEach(raw => {
-                const data = htmlRecord(raw);
+            filtered.forEach(data => {
                 const reqDiv = document.createElement('div');
                 reqDiv.className = 'request-card';
                 reqDiv.id = `card-srv-${data.id}`;
@@ -4462,11 +4417,7 @@
                             <div class="photos-grid">
                     `;
                     data.reference_photos.forEach(url => {
-                        if (/^(service|tfp)_references\/[a-zA-Z0-9._-]+$/.test(url)) {
-                            photosHtml += `<button class="private-reference" data-path="${escapeReview(url)}">Atverti nuotrauką</button>`;
-                        } else if (safeReviewLink(url)) {
-                            photosHtml += `<a href="${escapeReview(safeReviewLink(url))}" target="_blank" rel="noopener">Atverti nuotrauką</a>`;
-                        }
+                        photosHtml += `<a href="${url}" target="_blank" class="photo-thumb-link"><img src="${url}" alt="Kliento nuotrauka" class="photo-thumb-img"></a>`;
                     });
                     photosHtml += '</div></div>';
                 }
@@ -4503,14 +4454,12 @@
 
                     <div class="req-body">
                         <div class="req-info-block">
-                            <p><b>Nuotraukų viešinimas:</b> ${data.publicationConsent === true ? 'Leidžiama' : data.publicationConsent === false ? 'Neleidžiama' : 'Leidimas negautas'}</p>
-                            ${isOwnerAccount(auth.currentUser?.email || '') ? `<button type="button" class="admin-btn-outline" data-gallery-order="${data.id}" data-gallery-kind="service_requests">Sukurti nuorodą iš nuotraukų</button>` : ''}
                             <p><b>Paslauga:</b> <span style="font-weight:600; color:var(--accent-color);">${data.serviceName}</span></p>
                             <p><b>Finansai:</b> Bendra: <b>${data.finalPrice} €</b> | Avansas (50%): <b style="color:var(--accent-color);">${data.depositAmount} €</b> | Likutis: <b>${data.remainingAmount} €</b></p>
                             <p><b>Apmokėjimas:</b> <span style="background:rgba(17,57,57,0.06); padding:2px 8px; border-radius:3px; font-weight:600;">${data.paymentMethod || 'Bank Transfer'}</span></p>
                             <p><b>Lūkesčiai / Aprašas:</b> ${formatLinks(data.additionalInformation)}</p>
                             ${data.receiptUrl ? `<p style="margin-top:10px;"><a href="${data.receiptUrl}" target="_blank" style="color:#2E7D32; font-weight:600; text-decoration:underline;">Prisegtas išsiųstas kvitas (peržiūrėti)</a></p>` : ''}
-                            ${data.galleryUrl ? `<p><a href="${data.galleryUrl}" target="_blank" style="color:var(--accent-color); font-weight:600; text-decoration:underline;">Kliento galerijos nuoroda</a></p>` : ''}
+                            ${data.galleryUrl ? `<p><a href="${data.galleryUrl}" target="_blank" style="color:var(--accent-color); font-weight:600; text-decoration:underline;">Išsiųsta galerijos nuoroda</a></p>` : ''}
                         </div>
                         <div>
                             <label class="field-label">Data ir laikas (24h formatas)</label>
@@ -5134,8 +5083,7 @@
                 return;
             }
 
-            filtered.forEach(raw => {
-                const data = htmlRecord(raw);
+            filtered.forEach(data => {
                 const isNew = (!data.status || data.status === 'New');
                 const card = document.createElement('div');
                 card.className = 'request-card';
@@ -5262,10 +5210,10 @@
                             statusHtml = `<span class="status-badge status-Confirmed">✓ Išsiųsta sėkmingai (${sentTime})</span>`;
                         } else if (delivery.state === 'ERROR') {
                             borderClass = '#d9534f';
-                            statusHtml = `<span class="status-badge status-Cancelled">✕ Klaida: ${escapeReview(delivery.error || 'Nežinoma')}</span>`;
+                            statusHtml = `<span class="status-badge status-Cancelled">✕ Klaida: ${delivery.error || 'Nežinoma'}</span>`;
                         } else {
                             borderClass = '#E08700';
-                            statusHtml = `<span class="status-badge status-new">Būsena: ${escapeReview(delivery.state)}</span>`;
+                            statusHtml = `<span class="status-badge status-new">Būsena: ${delivery.state}</span>`;
                         }
                     } else {
                         borderClass = '#E08700';
@@ -5282,12 +5230,12 @@
                         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                             <div>
                                 <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px; flex-wrap: wrap;">
-                                    <strong style="color: var(--accent-color); font-size: 1.05rem;">${escapeReview(toAddress)}</strong>
+                                    <strong style="color: var(--accent-color); font-size: 1.05rem;">${toAddress}</strong>
                                     ${statusHtml}
                                 </div>
-                                <div style="font-size: 0.92rem; color: #333; font-weight: 500;">Tema: ${escapeReview(subject)}</div>
+                                <div style="font-size: 0.92rem; color: #333; font-weight: 500;">Tema: ${subject}</div>
                                 <div style="font-size: 0.82rem; color: #777; margin-top: 4px;">Sukurta: ${formattedDate} &bull; Dok. ID: ${data.id}</div>
-                                ${delivery?.error ? `<div style="margin-top: 6px; font-size: 0.85rem; color: #d9534f; background: #FFF5F5; padding: 6px 10px; border-radius: 4px; border: 1px solid #FFD0D0;"><strong>Klaidos tekstas:</strong> ${escapeReview(delivery.error)}</div>` : ''}
+                                ${delivery?.error ? `<div style="margin-top: 6px; font-size: 0.85rem; color: #d9534f; background: #FFF5F5; padding: 6px 10px; border-radius: 4px; border: 1px solid #FFD0D0;"><strong>Klaidos tekstas:</strong> ${delivery.error}</div>` : ''}
                             </div>
                             <div>
                                 <button type="button" class="admin-btn-delete" style="font-size: 0.75rem; padding: 6px 12px;" onclick="deleteDocRecord('mail', '${data.id}')">Trinti</button>
@@ -5503,7 +5451,9 @@
 
                 const attachedList = Array.isArray(window.currentAttachedFiles) ? window.currentAttachedFiles.slice(0, 10) : [];
                 let receiptHtml = '';
+                let receiptUrl = '';
                 const attachments = [];
+                const downloadLinks = [];
 
                 // Keep Firestore mail document safely under 1 MiB (max ~680 KB raw base64 inline budget)
                 let inlineBase64CharsBudget = 680000;
@@ -5521,13 +5471,36 @@
                         });
                         inlineBase64CharsBudget -= rawBase64.length;
                     } else {
-                        throw new Error('Priedai per dideli privačiam laiškui. Sumažinkite failą arba siųskite mažiau priedų.');
+                        try {
+                            btn.innerText = 'Įkeliamas didelis failas...';
+                            const safeFileName = (item.filename || 'dokumentas').replace(/[^a-zA-Z0-9._-]/g, '_');
+                            const storageRef = ref(storage, `receipts/${Date.now()}_${safeFileName}`);
+                            let uploadBody = item.fileObj;
+                            if (!uploadBody && rawBase64) {
+                                const bin = atob(rawBase64);
+                                const arr = new Uint8Array(bin.length);
+                                for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+                                uploadBody = new Blob([arr], { type: item.contentType || 'application/pdf' });
+                            }
+                            if (uploadBody) {
+                                await uploadBytes(storageRef, uploadBody);
+                                const dlUrl = await getDownloadURL(storageRef);
+                                if (!receiptUrl) receiptUrl = dlUrl;
+                                downloadLinks.push({ filename: item.filename, url: dlUrl });
+                            }
+                        } catch (upErr) {
+                            console.warn("Storage offload warning:", upErr);
+                        }
                     }
                 }
 
                 if (attachedList.length > 0) {
                     const fileNamesSummary = attachedList.map(f => f.filename).join(', ');
-                    receiptHtml = getReceiptHtml(pendingEmailData.lang, '', fileNamesSummary);
+                    if (downloadLinks.length > 0) {
+                        receiptHtml = getReceiptHtml(pendingEmailData.lang, downloadLinks, fileNamesSummary);
+                    } else {
+                        receiptHtml = getReceiptHtml(pendingEmailData.lang, '', fileNamesSummary);
+                    }
                 }
 
                 btn.innerText = 'Siunčiama...';
@@ -5541,7 +5514,7 @@
                 }
 
                 if (galleryUrl) updatePayload.galleryUrl = galleryUrl;
-
+                if (receiptUrl) updatePayload.receiptUrl = receiptUrl;
 
                 const targetCollection = pendingEmailData.collection === 'services_requests' ? 'service_requests' : pendingEmailData.collection;
                 if (!pendingEmailData.skipOrderUpdate && pendingEmailData.id && pendingEmailData.id !== 'manual' && targetCollection) {
@@ -5649,13 +5622,6 @@
             }
         };
 
-        for(const type of ['service','tfp']){
-            const input=document.getElementById('show-'+type+'-reviews');
-            onSnapshot(doc(db,'settings','reviews'),snap=>{input.checked=snap.data()?.[type+'Visible']!==false;input.disabled=false;});
-            input.onchange=async()=>{input.disabled=true;try{
-                await setDoc(doc(db,'settings','reviews'),{[type+'Visible']:input.checked,updatedAt:serverTimestamp()},{merge:true});
-            }catch(e){alert('Nepavyko išsaugoti: '+e.message);}finally{input.disabled=false;}};
-        }
         // Subscribe to visibility with dual-sync (file + firestore)
         subscribeReviewsVisibility((visible) => {
             updateSectionVisibilityUI(visible);
@@ -5697,19 +5663,19 @@
                 const badgeClass = isTfp ? 'review-badge-tfp' : 'review-badge-service';
                 const badgeText = isTfp ? 'TFP Projektas' : 'Mokama Paslauga';
                 const isVisible = data.visible !== false;
-                const starsCount = Math.max(1, Math.min(5, parseInt(data.rating, 10) || 5));
+                const starsCount = Math.max(1, Math.min(5, data.rating || 5));
                 const starsHtml = '★'.repeat(starsCount) + '☆'.repeat(5 - starsCount);
 
                 let linkHtml = '<span style="color:#999;">Nuoroda nenurodyta</span>';
                 if (data.reviewLink && data.reviewLink.trim()) {
-                    const safeUrl = safeReviewLink(data.reviewLink);
-                    if (safeUrl) linkHtml = `<a href="${escapeReview(safeUrl)}" target="_blank" rel="noopener noreferrer" style="color: var(--accent-light); font-weight: 600; text-decoration: underline;">${escapeReview(safeUrl)} ↗</a>`;
+                    const safeUrl = data.reviewLink.trim();
+                    linkHtml = `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="color: var(--accent-light); font-weight: 600; text-decoration: underline;">${safeUrl} ↗</a>`;
                 }
 
                 card.innerHTML = `
                     <div class="req-header">
                         <div class="req-client-title">
-                            <strong>${escapeReview(data.clientName || 'Be vardo')}</strong>
+                            <strong>${data.clientName || 'Be vardo'}</strong>
                             <span class="review-badge ${badgeClass}" style="margin-left: 8px;">${badgeText}</span>
                             <span style="color: #C5A880; font-size: 1.15rem; letter-spacing: 2px; margin-left: 8px;">${starsHtml}</span>
                         </div>
@@ -5719,38 +5685,27 @@
                     </div>
                     <div class="req-body" style="grid-template-columns: 1fr;">
                         <div class="req-info-block">
-                            <p><b>Fotosesijos tema / aprašas:</b> ${escapeReview(data.sessionTag || '-')}</p>
+                            <p><b>Fotosesijos tema / aprašas:</b> ${data.sessionTag || '-'}</p>
                             <p><b>Nuoroda į atsiliepimą / profilį (Link):</b> ${linkHtml}</p>
                             <p style="margin-top: 12px; font-style: italic; background: #FAFBFB; padding: 16px 20px; border-radius: 4px; border-left: 3px solid var(--accent-color); font-size: 1.05rem; line-height: 1.7;">
-                                „${escapeReview(data.comment || data.reviewText || '')}“
+                                „${data.comment || data.reviewText || ''}“
                             </p>
                         </div>
                     </div>
                     <div class="req-actions">
-                        <label>Tipas <select class="review-kind"><option value="" disabled>Pasirinkite</option><option value="service">Mokama paslauga</option><option value="tfp">TFP projektas</option></select></label>
-                        <button class="admin-btn-outline review-toggle">
+                        <button class="admin-btn-outline" onclick="toggleReviewVisibility('${data.id}', ${isVisible})">
                             ${isVisible ? 'Paslėpti svetainėje' : 'Rodyti svetainėje'}
                         </button>
-                        <button class="admin-btn-delete review-delete">Ištrinti</button>
+                        <button class="admin-btn-delete" onclick="handleDeleteReview('${data.id}')">Ištrinti</button>
                     </div>
                 `;
-                const kind = card.querySelector('.review-kind');
-                kind.value = data.type || '';
-                kind.onchange = async () => {
-                    kind.disabled = true;
-                    try { await setReviewType(data.id, kind.value); showToast('Tipas išsaugotas.'); }
-                    catch(e) {kind.value=data.type||'';showToast(e.message,'error');}
-                    finally {kind.disabled=false;}
-                };
-                card.querySelector('.review-toggle').addEventListener('click', () => window.toggleReviewVisibility(data.id, isVisible));
-                card.querySelector('.review-delete').addEventListener('click', () => window.handleDeleteReview(data.id));
                 list.appendChild(card);
             });
         }
 
         async function loadReviews() {
             // First load from local server file for immediate display
-            const fileReviews = await fetchReviewsList(true);
+            const fileReviews = await fetchReviewsList();
             if (fileReviews && fileReviews.length > 0) {
                 renderReviewsListInAdmin(fileReviews);
             }
@@ -5769,12 +5724,12 @@
                     }
                 }, (err) => {
                     console.warn("Firestore reviews fallback to file:", err);
-                    fetchReviewsList(true).then(renderReviewsListInAdmin);
+                    fetchReviewsList().then(renderReviewsListInAdmin);
                 });
                 activeDashboardUnsubs.push(unsub);
             } catch (e) {
                 console.warn("Firestore reviews listener error:", e);
-                fetchReviewsList(true).then(renderReviewsListInAdmin);
+                fetchReviewsList().then(renderReviewsListInAdmin);
             }
         }
 
@@ -7389,30 +7344,27 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
         };
 
         // Išsaugoti esamą modifikuotą dokumentą kaip pastovų asmeninį šabloną
-        function draftRef(type=activeDocType,data=activeDocCustomData){
-            const key = data?.id && type!=='vmi_journal' ? (data.isTfp?'tfp':'service')+'_'+data.id : 'manual';
-            return doc(db,'client_documents',key+'_'+type);
-        }
-        window.saveCurrentDocAsTemplate = async () => {
+        window.saveCurrentDocAsTemplate = () => {
+            const container = document.getElementById('print-document-container');
+            if (!container) return;
             try {
-                const html=documentMarkup(document.querySelector('#print-document-container').innerHTML);
-                await setDoc(draftRef(),{html,updatedAt:serverTimestamp()});showToast('Privati dokumento kopija išsaugota.');
-            }catch(e){showToast('Nepavyko išsaugoti: '+e.message,'error');}
+                localStorage.setItem('dp_saved_template_' + activeDocType, container.innerHTML);
+                showToast(`Šablonas dokumentui „${activeDocType}“ sėkmingai išsaugotas.`);
+            } catch(e) {
+                console.error("Template save error:", e);
+                showToast("Klaida išsaugant šabloną: " + e.message, "error");
+            }
         };
-        window.loadSavedDocument = async () => {
-            const ref=draftRef();
-            try{
-                const snap=await getDoc(ref);
-                if(ref.path!==draftRef().path)return;
-                if(!snap.exists()){showToast('Šiam dokumentui nėra išsaugotos kopijos.');return;}
-                const container=document.querySelector('#print-document-container');
-                container.innerHTML=documentMarkup(snap.data().html);
-                if(isDocumentEditMode){isDocumentEditMode=false;window.toggleDocumentEditMode();}
-                showToast('Atverta išsaugota kopija.');
-            }catch(e){showToast(e.message,'error');}
-        };
+
+        // Atstatyti standartinį gamyklinį šabloną
         window.resetCurrentDocTemplate = () => {
-            if(confirm('Pakeisti peržiūrą standartiniu šablonu?'))switchDocumentTab(activeDocType,activeDocCustomData);
+            try {
+                localStorage.removeItem('dp_saved_template_' + activeDocType);
+                showToast(`Standartinis originalus šablonas atstatytas.`);
+                switchDocumentTab(activeDocType, activeDocCustomData);
+            } catch(e) {
+                console.error("Template reset error:", e);
+            }
         };
 
         // Pridėti naują paslaugos eilutę arba sutarties punktą
@@ -7481,23 +7433,92 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
             if (modal) modal.classList.remove('active');
         };
 
-        import { setReviewType } from './reviews-manager.js';
-        import { makeDocumentPdf, documentMarkup } from './portfolio-pdf.js';
-        function clearReadyPdf(){const a=document.querySelector('#ready-pdf');if(a){URL.revokeObjectURL(a.href);a.remove();}}
-        document.querySelector('#print-document-container').addEventListener('input',clearReadyPdf);
-        new MutationObserver(clearReadyPdf).observe(document.querySelector('#print-document-container'),{childList:true,subtree:true,characterData:true});
-        window.downloadDocumentPdf = async () => {
-            const name = ({invoice:'Saskaita',contract:'Fotografavimo-sutartis',vmi_journal:'VMI-zurnalas'}[activeDocType] || 'Dokumentas') + '.pdf';
-            try {
-                const pdf=await makeDocumentPdf(document.querySelector('#print-document-container'),name,activeDocType==='vmi_journal');
-                // A fresh tap on a real file link works with iOS Safari's PDF viewer.
-                const link=document.createElement('a'), url=URL.createObjectURL(pdf.output('blob'));
-                link.href=url;link.download=name;link.target='_blank';link.rel='noopener';link.textContent='Atsisiųsti PDF · '+name;
-                clearReadyPdf();
-                link.id='ready-pdf';document.querySelector('.doc-preview-header').append(link);
-                link.onclick=()=>{link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);};
-                showToast('PDF paruoštas. Paspauskite atsisiuntimo nuorodą.');
-            } catch(e){showToast(e.message,'error');}
+        window.downloadDocumentPdf = () => {
+            const container = document.getElementById('print-document-container');
+            if (!container) return;
+
+            let docName = 'Dokumentas-DP-2026.pdf';
+            if (activeDocType === 'invoice') docName = 'Saskaita-Faktura-DP-2026.pdf';
+            else if (activeDocType === 'contract') docName = 'Fotografavimo-Sutartis-DP-2026.pdf';
+            else if (activeDocType === 'vmi_journal') docName = 'VMI-Pajamu-Zurnalas-2026.pdf';
+
+            const paperWrap = document.querySelector('.doc-paper-wrap');
+            const wasEditing = paperWrap?.classList.contains('editable-mode');
+            if (wasEditing && paperWrap) paperWrap.classList.remove('editable-mode');
+
+            showToast("Ruošiamas tikslus A4 formato PDF... Prašome palaukti.");
+
+            if (typeof window.html2pdf !== 'undefined') {
+                // Klonuojame dokumentą į izoliuotą A4 konteinerį (tikslus 794px plotis = 210mm @ 96DPI)
+                const clone = container.cloneNode(true);
+                clone.classList.remove('editable-mode');
+                clone.classList.add('pdf-export-sheet');
+                clone.style.width = '794px';
+                clone.style.maxWidth = '794px';
+                clone.style.minWidth = '794px';
+                clone.style.minHeight = 'auto';
+                clone.style.boxShadow = 'none';
+                clone.style.border = 'none';
+                clone.style.background = '#ffffff';
+                clone.style.color = '#111111';
+                clone.style.boxSizing = 'border-box';
+                clone.style.overflowWrap = 'anywhere';
+                clone.style.margin = '0 auto';
+                
+                if (activeDocType === 'vmi_journal') {
+                    clone.style.padding = '16px 20px';
+                } else if (activeDocType === 'contract') {
+                    clone.style.padding = '22px 26px';
+                } else {
+                    clone.style.padding = '24px 28px';
+                }
+
+                // Pašaliname redagavimo atributus klone
+                clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+
+                const wrapper = document.createElement('div');
+                wrapper.style.position = 'fixed';
+                wrapper.style.left = '0';
+                wrapper.style.top = '0';
+                wrapper.style.width = '794px';
+                wrapper.style.background = '#ffffff';
+                wrapper.style.zIndex = '-9999';
+                wrapper.style.pointerEvents = 'none';
+                wrapper.style.overflow = 'visible';
+                wrapper.style.visibility = 'visible';
+                wrapper.appendChild(clone);
+                document.body.appendChild(wrapper);
+
+                const opt = {
+                    margin: [8, 6, 8, 6],
+                    filename: docName,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { 
+                        scale: 2, 
+                        useCORS: true, 
+                        logging: false,
+                        width: 794,
+                        windowWidth: 794,
+                        scrollY: 0,
+                        scrollX: 0
+                    },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                    pagebreak: { mode: ['css', 'legacy'] }
+                };
+
+                window.html2pdf().set(opt).from(clone).save().then(() => {
+                    showToast("✓ PDF dokumentas sėkmingai sugeneruotas ir atsisiųstas!", "success");
+                    logAdminAction('pdf_download', `Atsisiųstas A4 PDF: ${docName}`, { docType: activeDocType, docName });
+                    if (document.body.contains(wrapper)) document.body.removeChild(wrapper);
+                    if (wasEditing && paperWrap) paperWrap.classList.add('editable-mode');
+                }).catch((err) => {
+                    console.warn("html2pdf fallback notice:", err);
+                    if (document.body.contains(wrapper)) document.body.removeChild(wrapper);
+                    window.triggerDocumentPrint();
+                });
+            } else {
+                window.triggerDocumentPrint();
+            }
         };
 
         // Automatiškai sugeneruoti PDF ir prisegti prie el. laiško siuntimo formos
@@ -7517,8 +7538,49 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
                 return;
             }
 
+            const clone = container.cloneNode(true);
+            clone.classList.remove('editable-mode');
+            clone.classList.add('pdf-export-sheet');
+            clone.style.width = '794px';
+            clone.style.maxWidth = '794px';
+            clone.style.minWidth = '794px';
+            clone.style.minHeight = 'auto';
+            clone.style.boxShadow = 'none';
+            clone.style.border = 'none';
+            clone.style.background = '#ffffff';
+            clone.style.color = '#000000';
+            clone.style.boxSizing = 'border-box';
+            clone.style.overflowWrap = 'anywhere';
+            clone.style.margin = '0 auto';
+            clone.style.padding = '22px 26px';
+            clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+
+            const wrapper = document.createElement('div');
+            wrapper.style.position = 'fixed';
+            wrapper.style.left = '0';
+            wrapper.style.top = '0';
+            wrapper.style.width = '794px';
+            wrapper.style.background = '#ffffff';
+            wrapper.style.zIndex = '-9999';
+            wrapper.style.pointerEvents = 'none';
+            wrapper.style.overflow = 'visible';
+            wrapper.style.visibility = 'visible';
+            wrapper.appendChild(clone);
+            document.body.appendChild(wrapper);
+
+            const opt = {
+                margin: [8, 6, 8, 6],
+                filename: docName,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, logging: false, width: 794, windowWidth: 794, scrollY: 0, scrollX: 0 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['css', 'legacy'] }
+            };
+
             try {
-                const pdfDataUri = (await makeDocumentPdf(container,docName,activeDocType==='vmi_journal')).output('datauristring');
+                const pdfDataUri = await window.html2pdf().set(opt).from(clone).outputPdf('datauristring');
+                if (document.body.contains(wrapper)) document.body.removeChild(wrapper);
+
                 const rawBase64 = pdfDataUri.includes(',') ? pdfDataUri.split(',')[1] : pdfDataUri;
                 const approxBytes = Math.floor(rawBase64.length * 0.75);
 
@@ -7559,7 +7621,7 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
                 showToast(`✓ PDF dokumentas (${docName}) sėkmingai sugeneruotas ir prisegtas prie el. laiško priedų!`, "success");
             } catch(e) {
                 console.error("attachAndEmailCurrentPdf error:", e);
-
+                if (document.body.contains(wrapper)) document.body.removeChild(wrapper);
                 showToast("Klaida prisegant PDF: " + e.message, "error");
             }
         };
@@ -7600,7 +7662,18 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
             if (!container) return;
 
             // Patikriname, ar naudotojas turi anksčiau išsaugotą šabloną
-            {
+            const savedCustomTemplate = localStorage.getItem('dp_saved_template_' + docType);
+            if (savedCustomTemplate && !customData) {
+                if (headerTitle) {
+                    const titles = {
+                        vmi_journal: 'VMI Individualios Veiklos Pajamų Žurnalas',
+                        invoice: 'Oficiali Sąskaita-Faktūra / Pinigų Priėmimo Kvitas',
+                        contract: 'Fotografavimo Paslaugų Teikimo ir Autorinė Sutartis'
+                    };
+                    headerTitle.innerHTML = `${titles[docType] || 'Dokumentas'} <span style="font-size:0.75rem; background:#C5A880; color:#113939; padding:2px 8px; border-radius:10px; margin-left:6px; font-weight:bold;">Mano Išsaugotas Šablonas</span>`;
+                }
+                container.innerHTML = savedCustomTemplate;
+            } else {
                 if (docType === 'vmi_journal') {
                     if (headerTitle) headerTitle.innerText = 'VMI Individualios Veiklos Pajamų Žurnalas (A4 Spausdinimui)';
                     renderVmiJournalDoc(container, activeDocCustomData);
@@ -7932,9 +8005,9 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
 
         // 2. RENDER SĄSKAITA-FAKTŪRA / KVITAS (VIENINGAS JUODAI-BALTAS B&W A4 STANDARTAS)
         function renderInvoiceDoc(container, customData) {
-            const data = htmlRecord(customData || {});
+            const data = customData || {};
             const clientName = data.clientName || 'Klientas';
-            const clientEmail = data.clientEmail || data.email || '—';
+            const clientEmail = data.clientEmail || '—';
             const clientPhone = data.clientPhone || '—';
             const clientLocation = data.location || 'Kaunas, Lietuva';
             const serviceName = data.serviceName || 'Individuali fotosesija';
@@ -8090,7 +8163,7 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
 
         // 3. RENDER FOTOGRAFAVIMO SUTARTIS (VIENINGAS JUODAI-BALTAS B&W A4 STANDARTAS: STANDARTINĖ ARBA TFP MODEL RELEASE)
         function renderContractDoc(container, customData) {
-            const data = htmlRecord(customData || {});
+            const data = customData || {};
             const isTfp = data.isTfp === true || (data.serviceName && data.serviceName.toLowerCase().includes('tfp')) || !!data.idea;
             const clientName = data.clientName || (isTfp ? 'Modelis' : 'Užsakovas');
             const clientEmail = data.clientEmail || data.email || '—';
@@ -8143,11 +8216,11 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
                             1.1. Šalys susitaria dėl autorinės TFP (Time For Print / Mainai) fotosesijos abipusiam profesinio portfolio tobulinimui.<br>
                             &bull; <strong>Formatas:</strong> ${serviceName} &bull; <strong>Numatyta data:</strong> ${serviceDate} &bull; <strong>Lokacija:</strong> ${clientLocation}
                             ${ideaText}<br>
-                            &bull; <strong>Rezultatas:</strong> Nuotraukų skaičius ir perdavimo būdas: [įrašykite pagal susitarimą].
+                            &bull; <strong>Rezultatas:</strong> Ne mažiau kaip 25 autorinės retušuotos didelės raiškos nuotraukos privačioje internetinėje „Wfolio“ galerijoje.
                             ` : `
                             1.1. Fotografas įsipareigoja pagal Užsakovo pageidavimus suteikti profesionalias fotografavimo paslaugas:<br>
                             &bull; <strong>Tipas:</strong> ${serviceName} &bull; <strong>Data:</strong> ${serviceDate} &bull; <strong>Lokacija:</strong> ${clientLocation}<br>
-                            &bull; <strong>Rezultatas:</strong> Nuotraukų skaičius ir perdavimo būdas: [įrašykite pagal susitarimą].
+                            &bull; <strong>Rezultatas:</strong> Ne mažiau kaip 25 autorinės retušuotos didelės raiškos nuotraukos privačioje internetinėje „Wfolio“ galerijoje.
                             `}
                         </div>
                     </div>
@@ -8157,7 +8230,7 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
                         <div style="padding-left: 8px; line-height: 1.46;">
                             ${isTfp ? `
                             2.1. Ši sutartis vykdoma <strong>TFP (Time For Print) principu</strong> – piniginis atlygis nėra mokamas (0,00 €). Abi Šalys investuoja savo laiką, įgūdžius ir kūrybą.<br>
-                            2.2. Už atliktą modelio darbą Fotografas neatlygintinai perduoda Modeliui skaitmenines nuotraukas.<br>
+                            2.2. Už atliktą modelio darbą Fotografas neatlygintinai perduoda Modeliui skaitmenines nuotraukas, o Modelis suteikia Fotografui teisę naudoti nuotraukas reprezentaciniais tikslais.<br>
                             2.3. Modelis įsipareigoja atvykti į fotosesiją laiku, pasirengęs suderintą aprangą bei įvaizdį.
                             ` : `
                             2.1. Bendra fotosesijos kaina – <strong><span id="ctr-price-val">${finalPrice.toFixed(2)} €</span></strong> (<span id="ctr-words-val">${numberToLithuanianWords(finalPrice)}</span>).<br>
@@ -8171,7 +8244,7 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
                         <strong style="color: #000000; text-transform: uppercase; font-size: 8.1pt; display: block; margin-bottom: 3px;">3. NUOTRAUKŲ ATIDAVIMO TERMINAI</strong>
                         <div style="padding-left: 8px; line-height: 1.46;">
                             3.1. Fotografas paruošia ir perduoda retušuotas nuotraukas per <strong>7–14 darbo dienų</strong> nuo fotosesijos dienos.<br>
-                            3.2. ${isTfp ? 'Modelis' : 'Užsakovas'} gauna privačią nuorodą į nuotraukų galeriją (saugoma 6 mėn.). Neapdoroti „RAW“ failai nėra perduodami.
+                            3.2. ${isTfp ? 'Modelis' : 'Užsakovas'} gauna privačią nuorodą į „Wfolio“ galeriją (saugoma 6 mėn.). Neapdoroti „RAW“ failai nėra perduodami.
                         </div>
                     </div>
 
@@ -8179,13 +8252,13 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
                         <strong style="color: #000000; text-transform: uppercase; font-size: 8.1pt; display: block; margin-bottom: 3px;">4. ${isTfp ? 'MODEL RELEASE & AUTORINĖS TEISĖS' : 'AUTORINĖS TEISĖS IR PRIVATUMAS'}</strong>
                         <div style="padding-left: 8px; line-height: 1.46;">
                             ${isTfp ? `
-                            4.1. Nuotraukų publikavimas fotografo portfolio ir socialiniuose tinkluose: ${data.publicationConsent === true ? 'Leidžiama' : data.publicationConsent === false ? 'Neleidžiama' : 'Leidimas negautas'}.<br>
+                            4.1. Modelis suteikia Fotografui neatšaukiamą teisę naudoti sukurtas nuotraukas Fotografo profesiniame portfolio, interneto svetainėje, parodose bei socialiniuose tinkluose (@dominikphotofficial).<br>
                             4.2. Modelis turi teisę naudoti nuotraukas savo asmeniniam portfolio ir socialiniams tinklams, pažymėdamas autorių: <em>Foto: @dominikphotofficial</em>.<br>
                             4.3. Nuotraukų perleidimas tretiesiems komerciniams asmenims be raštiško Fotografo sutikimo yra draudžiamas.
                             ` : `
                             4.1. Turtinės ir neturtinės autorinės teisės į sukurtas fotografijas priklauso Fotografui pagal LR Autorių teisių ir gretutinių teisių įstatymą.<br>
                             4.2. Užsakovas įgyja teisę naudoti nuotraukas asmeniniais nekomerciniais tikslais (spausdinimui, asmeniniams socialiniams tinklams).<br>
-                            4.3. Nuotraukų publikavimas fotografo portfolio ir socialiniuose tinkluose: ${data.publicationConsent === true ? 'Leidžiama' : data.publicationConsent === false ? 'Neleidžiama' : 'Leidimas negautas'}.
+                            4.3. Užsakovas patvirtina sutikimą, kad atrinktos nuotraukos būtų publikuojamos Fotografo profesiniame portfolio (@dominikphotofficial).
                             `}
                         </div>
                     </div>
@@ -8262,7 +8335,6 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
             const tfpContractData = {
                 id: item.id,
                 isTfp: true,
-                publicationConsent: item?.publicationConsent,
                 clientName: item.name || 'Modelis',
                 clientEmail: item.email || '',
                 clientPhone: item.phone || '',
@@ -8293,7 +8365,6 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
                 docData = {
                     id: pendingEmailData.id,
                     isTfp: true,
-                publicationConsent: item?.publicationConsent,
                     clientName: item?.name || 'Modelis',
                     clientEmail: pendingEmailData.email || item?.email || '',
                     clientPhone: item?.phone || '',
@@ -8349,10 +8420,31 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
                 renderInvoiceDoc(tempContainer, docData);
             }
 
+            const wrapper = document.createElement('div');
+            wrapper.style.position = 'fixed';
+            wrapper.style.left = '0';
+            wrapper.style.top = '0';
+            wrapper.style.width = '794px';
+            wrapper.style.background = '#ffffff';
+            wrapper.style.zIndex = '-9999';
+            wrapper.style.pointerEvents = 'none';
+            wrapper.style.overflow = 'visible';
+            wrapper.appendChild(tempContainer);
+            document.body.appendChild(wrapper);
+
+            const opt = {
+                margin: [8, 6, 8, 6],
+                filename: docName,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true, logging: false, width: 794, windowWidth: 794, scrollY: 0, scrollX: 0 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['css', 'legacy'] }
+            };
+
             try {
-                const saved=await getDoc(draftRef(docType,docData));
-                if(saved.exists())tempContainer.innerHTML=documentMarkup(saved.data().html);
-                const pdfDataUri = (await makeDocumentPdf(tempContainer,docName)).output('datauristring');
+                const pdfDataUri = await window.html2pdf().set(opt).from(tempContainer).outputPdf('datauristring');
+                if (document.body.contains(wrapper)) document.body.removeChild(wrapper);
+
                 const rawBase64 = pdfDataUri.includes(',') ? pdfDataUri.split(',')[1] : pdfDataUri;
                 const approxBytes = Math.floor(rawBase64.length * 0.75);
                 window.addAttachedFileObj({
@@ -8366,7 +8458,7 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
                 showToast(`✓ PDF failas (${docName}) pridėtas prie el. laiško priedų!`, "success");
             } catch(e) {
                 console.error("attachGeneratedPdfToCurrentEmail error:", e);
-
+                if (document.body.contains(wrapper)) document.body.removeChild(wrapper);
                 showToast("Klaida generuojant PDF priedą: " + (e.message || e), "error");
             }
         };
@@ -8448,5 +8540,5 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
         };
     </script>
     <script src="script.js"></script>
-<script type="module" src="./client-gallery-admin.js"></script></body>
+</body>
 </html>

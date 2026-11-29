@@ -320,7 +320,7 @@ export const texts = {
         },
         TFPCompleted: {
             sub: "DP.PORTFOLIO | Nuotraukos paruoštos",
-            txt: "Dėkoju už bendradarbiavimą fotosesijos metu.\n\nJūsų nuotraukos paruoštos. Jas galite peržiūrėti ir atsisiųsti paspaudę žemiau esantį galerijos mygtuką."
+            txt: "Dėkoju už bendradarbiavimą fotosesijos metu.\n\nJūsų nuotraukos paruoštos. Jas galite peržiūrėti ir atsisiųsti paspaudę žemiau esantį Wfolio galerijos mygtuką."
         },
         ServiceNew: {
             sub: "DP.PORTFOLIO | Užsakymas gautas",
@@ -340,7 +340,7 @@ export const texts = {
         },
         ServiceCompleted: {
             sub: "DP.PORTFOLIO | Nuotraukos paruoštos",
-            txt: "Jūsų užsakymas atliktas, medžiaga paruošta.\n\nKviečiu peržiūrėti ir atsisiųsti darbus asmeninėje galerijoje."
+            txt: "Jūsų užsakymas atliktas, medžiaga paruošta.\n\nKviečiu peržiūrėti ir atsisiųsti darbus asmeninėje Wfolio galerijoje."
         },
         ServiceCancelled: {
             sub: "DP.PORTFOLIO | Užsakymas atšauktas",
@@ -363,9 +363,9 @@ export const texts = {
         },
         gallery: {
             title: "Jūsų nuotraukų galerija paruošta",
-            desc: "Spustelėkite žemiau esantį mygtuką norėdami atidaryti asmeninę galeriją ir atsisiųsti nuotraukas:",
-            btn: "Atidaryti galeriją &rarr;",
-            note: "Galerijoje galite atsisiųsti nuotraukas po vieną pilna raiška."
+            desc: "Spustelėkite žemiau esantį mygtuką norėdami atidaryti asmeninę Wfolio galeriją ir atsisiųsti nuotraukas:",
+            btn: "Atidaryti Wfolio galeriją &rarr;",
+            note: "Galerijoje galite atsisiųsti visas nuotraukas ZIP archyvu arba po vieną pilna raiška."
         },
         receipt: {
             title: "Oficiali sąskaita / kvitas",
@@ -403,7 +403,7 @@ export const texts = {
         },
         TFPCompleted: {
             sub: "DP.PORTFOLIO | Your photos are ready",
-            txt: "Thank you for collaborating on the shoot.\n\nAll selected images have been edited and uploaded to your private gallery. Click the button below to view and download them."
+            txt: "Thank you for collaborating on the shoot.\n\nAll selected images have been edited and uploaded to your private Wfolio gallery. Click the button below to view and download them."
         },
         ServiceNew: {
             sub: "DP.PORTFOLIO | Order Received & Summary",
@@ -423,7 +423,7 @@ export const texts = {
         },
         ServiceCompleted: {
             sub: "DP.PORTFOLIO | Service Completed – Files Ready",
-            txt: "Your order is complete and uploaded to your personal gallery."
+            txt: "Your order is complete and uploaded to your personal Wfolio gallery."
         },
         ServiceCancelled: {
             sub: "DP.PORTFOLIO | Order Cancelled",
@@ -446,9 +446,9 @@ export const texts = {
         },
         gallery: {
             title: "Your photo gallery is ready",
-            desc: "Click the button below to open your private gallery and download your photos:",
-            btn: "Open Gallery &rarr;",
-            note: "You can download individual photos at full resolution."
+            desc: "Click the button below to open your private Wfolio gallery and download your photos:",
+            btn: "Open Wfolio Gallery &rarr;",
+            note: "You can download individual photos or the entire collection as a ZIP archive."
         },
         receipt: {
             title: "Official Receipt / Invoice",
@@ -486,7 +486,7 @@ export const texts = {
         },
         TFPCompleted: {
             sub: "DP.PORTFOLIO | Фотографии готовы",
-            txt: "Спасибо за совместную съемку.\n\nОтобранные и обработанные фотографии загружены в вашу персональную галерею."
+            txt: "Спасибо за совместную съемку.\n\nОтобранные и обработанные фотографии загружены в вашу персональную галерею Wfolio."
         },
         ServiceNew: {
             sub: "DP.PORTFOLIO | Заказ получен",
@@ -506,7 +506,7 @@ export const texts = {
         },
         ServiceCompleted: {
             sub: "DP.PORTFOLIO | Заказ выполнен. Материалы готовы",
-            txt: "Ваш заказ выполнен и загружен в вашу персональную галерею."
+            txt: "Ваш заказ выполнен и загружен в вашу персональную галерею Wfolio."
         },
         ServiceCancelled: {
             sub: "DP.PORTFOLIO | Заказ отменен",
@@ -529,9 +529,9 @@ export const texts = {
         },
         gallery: {
             title: "Ваша галерея готова к просмотру",
-            desc: "Нажмите кнопку ниже, чтобы открыть персональную галерею:",
-            btn: "Открыть галерею &rarr;",
-            note: "Вы можете скачать отдельные фотографии."
+            desc: "Нажмите кнопку ниже, чтобы открыть персональную галерею Wfolio:",
+            btn: "Открыть галерею Wfolio &rarr;",
+            note: "Вы можете скачать отдельные фотографии или весь архив."
         },
         receipt: {
             title: "Официальный чек / Квитанция",

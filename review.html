@@ -46,13 +46,6 @@
             }
         }
     </style>
-
-    <meta property="og:url" content="https://portfolio.dominikphotofficial.lt/review.html">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Palikti Atsiliepimą | DP.PORTFOLIO">
-    <meta property="og:description" content="Pasidalykite savo įspūdžiais po fotosesijos ar kūrybinio projekto su DP.PORTFOLIO.">
-    <meta property="og:image" content="https://iili.io/fjNLbs4.png">
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Palikti Atsiliepimą | DP.PORTFOLIO", "description": "Pasidalykite savo įspūdžiais po fotosesijos ar kūrybinio projekto su DP.PORTFOLIO.", "url": "https://portfolio.dominikphotofficial.lt/review.html"}</script>
 </head>
 <body>
     <header id="main-header">
@@ -237,7 +230,6 @@
         })();
 
         import { db } from './firebase-config.js';
-        import { escapeReviewText } from './review-render-utils.js';
         import { collection, doc, getDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
 
         const dateInput = document.getElementById('rev-date');
@@ -310,13 +302,12 @@
                 const tagEl = document.getElementById('rev-tag');
                 if (nameEl && data.clientName) nameEl.value = data.clientName;
                 if (typeEl && (data.type === 'tfp' || data.type === 'service')) typeEl.value = data.type;
-                if (typeEl) typeEl.disabled = true;
                 if (tagEl && data.sessionTag) tagEl.value = data.sessionTag;
                 if (dateInput && typeof data.sessionDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.sessionDate)) {
                     dateInput.value = data.sessionDate;
                 }
 
-                const sessionDesc = data.sessionTag ? ` · ${escapeReviewText(data.sessionTag)}` : '';
+                const sessionDesc = data.sessionTag ? ` · ${data.sessionTag}` : '';
                 const typeLabel = data.type === 'tfp' ? 'TFP projektas' : 'Mokama paslauga';
                 showTokenBanner(`<strong>Patvirtintas asmeninis kvietimas</strong> · ${typeLabel}${sessionDesc ? sessionDesc : ''}. Laukai užpildyti automatiškai.`);
                 if (lockedActions) lockedActions.style.display = 'none';
@@ -428,6 +419,10 @@
                         })
                     });
                 } catch(apiErr) {}
+
+                if (window.trackFormSubmission) {
+                    window.trackFormSubmission('review_submission', { name: clientName, rating, type });
+                }
 
                 form.style.display = 'none';
                 if (tokenBanner) tokenBanner.style.display = 'none';
