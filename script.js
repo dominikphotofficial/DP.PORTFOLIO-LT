@@ -644,16 +644,6 @@ onDocumentParsed(() => {
 
         preloadHeroSlide(1);
 
-        progressLines.forEach((line, i) => {
-            line.addEventListener("click", () => {
-                setHeroSlide(i % heroSlides.length);
-                if (heroTimer) {
-                    clearInterval(heroTimer);
-                    heroTimer = setInterval(() => setHeroSlide((heroIdx + 1) % heroSlides.length), 8000);
-                }
-            });
-        });
-
         if (!prefersReducedMotion) {
             heroTimer = setInterval(() => {
                 setHeroSlide((heroIdx + 1) % heroSlides.length);
@@ -706,6 +696,101 @@ onDocumentParsed(() => {
             }
         });
     }
+
+    // Reusable Swipeable & Arrow Photo Carousels (TFP & Mano darbai)
+    document.querySelectorAll(".dp-carousel").forEach(carousel => {
+        const track = carousel.querySelector(".dp-carousel-track");
+        const slides = Array.from(carousel.querySelectorAll(".dp-carousel-slide"));
+        const prevBtn = carousel.querySelector(".dp-carousel-prev");
+        const nextBtn = carousel.querySelector(".dp-carousel-next");
+        const dotsWrap = carousel.querySelector(".dp-carousel-dots");
+        if (!track || slides.length === 0) return;
+
+        let activeIndex = 0;
+        let scrollRaf = null;
+
+        const scrollBehavior = prefersReducedMotion ? "auto" : "smooth";
+
+        const getClosestIndex = () => {
+            const trackRect = track.getBoundingClientRect();
+            let closest = 0;
+            let minDiff = Infinity;
+            slides.forEach((slide, idx) => {
+                const diff = Math.abs(slide.getBoundingClientRect().left - trackRect.left);
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    closest = idx;
+                }
+            });
+            return closest;
+        };
+
+        const syncControls = () => {
+            const hasOverflow = track.scrollWidth > track.clientWidth + 4;
+            if (prevBtn) prevBtn.hidden = !hasOverflow;
+            if (nextBtn) nextBtn.hidden = !hasOverflow;
+            if (dotsWrap) {
+                dotsWrap.hidden = !hasOverflow;
+                dotsWrap.querySelectorAll(".dp-carousel-dot").forEach((dot, idx) => {
+                    const isActive = idx === activeIndex;
+                    dot.classList.toggle("active", isActive);
+                    dot.setAttribute("aria-selected", isActive ? "true" : "false");
+                });
+            }
+        };
+
+        const goToSlide = (idx) => {
+            const safeIdx = ((idx % slides.length) + slides.length) % slides.length;
+            const target = slides[safeIdx];
+            if (!target) return;
+            activeIndex = safeIdx;
+            const targetLeft = Math.max(0, track.scrollLeft + (target.getBoundingClientRect().left - track.getBoundingClientRect().left));
+            track.scrollTo({ left: targetLeft, behavior: scrollBehavior });
+            syncControls();
+        };
+
+        if (dotsWrap) {
+            dotsWrap.innerHTML = "";
+            slides.forEach((_, idx) => {
+                const dot = document.createElement("button");
+                dot.type = "button";
+                dot.className = "dp-carousel-dot" + (idx === 0 ? " active" : "");
+                dot.setAttribute("aria-label", `Nuotrauka ${idx + 1}`);
+                dot.setAttribute("aria-selected", idx === 0 ? "true" : "false");
+                dot.addEventListener("click", () => goToSlide(idx));
+                dotsWrap.appendChild(dot);
+            });
+        }
+
+        if (prevBtn) {
+            prevBtn.addEventListener("click", () => {
+                const atStart = track.scrollLeft <= 6;
+                goToSlide(atStart ? slides.length - 1 : Math.max(0, activeIndex - 1));
+            });
+        }
+
+        if (nextBtn) {
+            nextBtn.addEventListener("click", () => {
+                const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+                goToSlide(atEnd ? 0 : Math.min(slides.length - 1, activeIndex + 1));
+            });
+        }
+
+        track.addEventListener("scroll", () => {
+            if (scrollRaf) cancelAnimationFrame(scrollRaf);
+            scrollRaf = requestAnimationFrame(() => {
+                const nextIdx = getClosestIndex();
+                if (nextIdx !== activeIndex) {
+                    activeIndex = nextIdx;
+                    syncControls();
+                }
+            });
+        }, { passive: true });
+
+        window.addEventListener("resize", syncControls);
+        requestAnimationFrame(syncControls);
+        setTimeout(syncControls, 180);
+    });
 
 });
 

@@ -15,8 +15,8 @@
     <meta property="og:title" content="TFP Fotosesija Kaune | Registracija | DP.PORTFOLIO">
     <meta property="og:description" content="Ieškau naujų veidų portfolio pildymui. Registruokitės bendram fotografijos projektui.">
     <meta property="og:url" content="https://portfolio.dominikphotofficial.lt/tfp-booking.html">
-    <meta property="og:image" content="https://i.postimg.cc/6Q6bwzFX/IMG-9460.jpg">
-    <meta property="og:image:width" content="533">
+    <meta property="og:image" content="https://portfolio.dominikphotofficial.lt/assets/tfp-01.jpg">
+    <meta property="og:image:width" content="670">
     <meta property="og:image:height" content="800">
     <meta property="og:locale" content="lt_LT">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
@@ -143,38 +143,6 @@
             font-size: var(--fs-sm);
             color: var(--text-muted);
             margin: 0;
-        }
-        .moodboard-strip {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: var(--sp-2);
-            margin-top: var(--sp-3);
-            padding-inline: 0;
-            padding-bottom: 0;
-        }
-        @media (min-width: 640px) {
-            .moodboard-strip {
-                grid-template-columns: repeat(4, 1fr);
-            }
-        }
-        .moodboard-item {
-            aspect-ratio: 4 / 5;
-            border-radius: var(--radius);
-            overflow: hidden;
-            position: relative;
-            cursor: zoom-in;
-        }
-        .moodboard-item img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform var(--ease);
-        }
-        .moodboard-item:hover img {
-            transform: scale(1.02);
-        }
-        .moodboard-overlay {
-            display: none;
         }
         .tfp-form-card {
             background: var(--bg);
@@ -497,12 +465,53 @@
                     </div>
                 </div>
 
-                <!-- Inspiration Moodboard Strip -->
+                <!-- Inspiration Moodboard Carousel -->
                 <div>
                     <h4 style="font-size: var(--fs-base); font-weight: var(--fw-bold); color: var(--text); margin-bottom: var(--sp-2);">Vizualinis Įkvėpimas</h4>
-                    <section class="portfolio-additions" hidden><h3>Portretai</h3><div class="portrait-grid"></div></section>
-                    <div class="moodboard-strip gallery-grid">
-                        <div hidden data-horse-sample class="moodboard-item gallery-item"><img src="https://i.postimg.cc/6Q6bwzFX/IMG-9460.jpg" alt="Žeimenos žirgai" loading="lazy"><div class="moodboard-overlay">Peržiūrėti</div></div>
+                    <div class="dp-carousel dp-carousel--portrait dp-carousel--compact" data-carousel="tfp-booking" aria-label="TFP vizualinio įkvėpimo karuselė">
+                        <div class="dp-carousel-viewport">
+                            <div class="dp-carousel-track" role="list">
+                                <figure class="dp-carousel-slide" role="listitem">
+                                    <picture>
+                                        <source srcset="assets/tfp-01.webp" type="image/webp">
+                                        <img src="assets/tfp-01.jpg" width="670" height="800" loading="lazy" decoding="async" alt="TFP portretinė fotosesija auksinių laukų šviesoje" style="object-position: center 22%;">
+                                    </picture>
+                                </figure>
+                                <figure class="dp-carousel-slide" role="listitem">
+                                    <picture>
+                                        <source srcset="assets/tfp-02.webp" type="image/webp">
+                                        <img src="assets/tfp-02.jpg" width="600" height="800" loading="lazy" decoding="async" alt="Natūralus TFP moters portretas gamtos apsuptyje" style="object-position: center 20%;">
+                                    </picture>
+                                </figure>
+                                <figure class="dp-carousel-slide" role="listitem">
+                                    <picture>
+                                        <source srcset="assets/tfp-03.webp" type="image/webp">
+                                        <img src="assets/tfp-03.jpg" width="600" height="800" loading="lazy" decoding="async" alt="TFP fotosesija automobilyje prie Audi vairo" style="object-position: center center;">
+                                    </picture>
+                                </figure>
+                                <figure class="dp-carousel-slide" role="listitem">
+                                    <picture>
+                                        <source srcset="assets/tfp-04.webp" type="image/webp">
+                                        <img src="assets/tfp-04.jpg" width="600" height="800" loading="lazy" decoding="async" alt="TFP fotosesija su sidabriniu Audi automobiliu gamtoje" style="object-position: center 22%;">
+                                    </picture>
+                                </figure>
+                                <figure class="dp-carousel-slide" role="listitem">
+                                    <picture>
+                                        <source srcset="assets/tfp-05.webp" type="image/webp">
+                                        <img src="assets/tfp-05.jpg" width="533" height="800" loading="lazy" decoding="async" alt="Šiltas mamos ir vaiko TFP portretas prie spalvotos sienos" style="object-position: center 25%;">
+                                    </picture>
+                                </figure>
+                            </div>
+                            <button type="button" class="dp-carousel-arrow dp-carousel-prev" aria-label="Ankstesnė nuotrauka">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                            </button>
+                            <button type="button" class="dp-carousel-arrow dp-carousel-next" aria-label="Kita nuotrauka">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                            </button>
+                        </div>
+                        <div class="dp-carousel-footer">
+                            <div class="dp-carousel-dots" role="tablist" aria-label="TFP įkvėpimo skaidrės"></div>
+                        </div>
                     </div>
                 </div>
             </div>

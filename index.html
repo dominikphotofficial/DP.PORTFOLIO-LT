@@ -96,7 +96,7 @@
                 </div>
                 <nav class="mobile-nav">
                     <a href="index.html" class="nav-link active"><span class="nav-num">01</span><span class="nav-label-text">Darbai</span></a>
-                    <a href="tfp-booking.html" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">Kūrybiniai mainai · TFP</span></a>
+                    <a href="tfp-booking.html" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP</span></a>
                     <a href="services.html" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Paslaugos</span></a>
                     <a href="biography.html" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Biografija</span></a>
                     <a href="about.html" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">Apie</span></a>
@@ -124,30 +124,86 @@
     <section class="hero fade-in-up visible">
         <div class="hero-slides" aria-hidden="true">
             <img src="https://i.postimg.cc/B60zcQNx/street-nature-01.jpg" alt="" class="hero-slide active">
-            <img src="https://i.postimg.cc/6Q6bwzFX/IMG-9460.jpg" alt="" class="hero-slide">
+            <picture class="hero-picture">
+                <source srcset="assets/hero-zeimenos-zirgai.webp" type="image/webp">
+                <img src="assets/hero-zeimenos-zirgai.jpg" width="1086" height="800" decoding="async" alt="Žeimenos žirgai – raitelė ir šuolis per kliūtį gamtoje" class="hero-slide hero-slide-horses">
+            </picture>
             <img src="https://i.postimg.cc/YSRMtRps/autoshow-kaunas-107.jpg" alt="" class="hero-slide">
         </div>
         <div class="hero-scrim" aria-hidden="true"></div>
         <div class="hero-content">
             <h1 class="hero-title" data-copy="index-1">DP.PORTFOLIO</h1>
             <p class="hero-descriptors" data-copy="index-2">ERDVĖ &middot; ŠVIESA &middot; EMOCIJA</p>
+            <a href="services.html" class="hero-cta-link">
+                <span class="hero-cta-text">Užsakyti fotosesiją arba vaizdo įrašo kūrimą</span>
+                <span class="hero-cta-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="19" y2="12"></line><polyline points="13 6 19 12 13 18"></polyline></svg>
+                </span>
+            </a>
         </div>
-        <div class="hero-scroll" aria-hidden="true">
-            <span>SCROLL</span>
-            <span class="hero-scroll-line"></span>
-        </div>
-        <div class="hero-progress" aria-label="Skaidrių progresas">
-            <button type="button" class="hero-progress-line active" aria-label="Skaidrė 1"></button>
-            <button type="button" class="hero-progress-line" aria-label="Skaidrė 2"></button>
-            <button type="button" class="hero-progress-line" aria-label="Skaidrė 3"></button>
+        <div class="hero-progress" aria-hidden="true">
+            <span class="hero-progress-line active"></span>
+            <span class="hero-progress-line"></span>
+            <span class="hero-progress-line"></span>
         </div>
     </section>
 
-    <section class="booking-block fade-in-up">
-        <span class="feature-kicker">Kūrybiniai mainai · TFP</span>
-        <h2 data-copy="index-booking-title">Fotosesijos ir kūrybiniai mainai</h2>
-        <p data-copy="index-intro">Fotografuoju žmones, automobilius ir renginius Kaune. Jei ieškote fotografo, peržiūrėkite paslaugas ir pasirinkite fotosesiją. TFP projektams kviečiu žmones, norinčius išbandyti idėją prieš kamerą. Už dalyvavimą gausite atrinktų nuotraukų.</p>
-        <a href="https://www.instagram.com/dominikphotofficial/" target="_blank" rel="noopener noreferrer">@dominikphotofficial</a>
+    <section class="booking-block fade-in-up" id="tfp">
+        <div class="booking-block-copy">
+            <span class="feature-kicker">TFP</span>
+            <h2 data-copy="index-booking-title">Fotosesijos ir TFP</h2>
+            <p data-copy="index-intro">Fotografuoju žmones, automobilius ir renginius Kaune. Jei ieškote fotografo, peržiūrėkite paslaugas ir pasirinkite fotosesiją. TFP projektams kviečiu žmones, norinčius išbandyti idėją prieš kamerą. Už dalyvavimą gausite atrinktų nuotraukų.</p>
+            <div class="booking-links">
+                <a href="tfp-booking.html" class="booking-tfp-link">TFP registracija &rarr;</a>
+                <a href="https://www.instagram.com/dominikphotofficial/" target="_blank" rel="noopener noreferrer" class="booking-ig-link">@dominikphotofficial</a>
+            </div>
+        </div>
+
+        <div class="dp-carousel dp-carousel--portrait" data-carousel="tfp" aria-label="TFP fotosesijų nuotraukų karuselė">
+            <div class="dp-carousel-viewport">
+                <div class="dp-carousel-track" role="list">
+                    <figure class="dp-carousel-slide" role="listitem">
+                        <picture>
+                            <source srcset="assets/tfp-01.webp" type="image/webp">
+                            <img src="assets/tfp-01.jpg" width="670" height="800" loading="lazy" decoding="async" alt="TFP portretinė fotosesija auksinių laukų šviesoje" style="object-position: center 22%;">
+                        </picture>
+                    </figure>
+                    <figure class="dp-carousel-slide" role="listitem">
+                        <picture>
+                            <source srcset="assets/tfp-02.webp" type="image/webp">
+                            <img src="assets/tfp-02.jpg" width="600" height="800" loading="lazy" decoding="async" alt="Natūralus TFP moters portretas gamtos apsuptyje" style="object-position: center 20%;">
+                        </picture>
+                    </figure>
+                    <figure class="dp-carousel-slide" role="listitem">
+                        <picture>
+                            <source srcset="assets/tfp-03.webp" type="image/webp">
+                            <img src="assets/tfp-03.jpg" width="600" height="800" loading="lazy" decoding="async" alt="TFP fotosesija automobilyje prie Audi vairo" style="object-position: center center;">
+                        </picture>
+                    </figure>
+                    <figure class="dp-carousel-slide" role="listitem">
+                        <picture>
+                            <source srcset="assets/tfp-04.webp" type="image/webp">
+                            <img src="assets/tfp-04.jpg" width="600" height="800" loading="lazy" decoding="async" alt="TFP fotosesija su sidabriniu Audi automobiliu gamtoje" style="object-position: center 22%;">
+                        </picture>
+                    </figure>
+                    <figure class="dp-carousel-slide" role="listitem">
+                        <picture>
+                            <source srcset="assets/tfp-05.webp" type="image/webp">
+                            <img src="assets/tfp-05.jpg" width="533" height="800" loading="lazy" decoding="async" alt="Šiltas mamos ir vaiko TFP portretas prie spalvotos sienos" style="object-position: center 25%;">
+                        </picture>
+                    </figure>
+                </div>
+                <button type="button" class="dp-carousel-arrow dp-carousel-prev" aria-label="Ankstesnė nuotrauka">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+                <button type="button" class="dp-carousel-arrow dp-carousel-next" aria-label="Kita nuotrauka">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+            </div>
+            <div class="dp-carousel-footer">
+                <div class="dp-carousel-dots" role="tablist" aria-label="TFP skaidrės"></div>
+            </div>
+        </div>
     </section>
 
     <main class="container" style="padding-top: 0;">
@@ -168,14 +224,20 @@
                 </div>
             </div>
             <div class="promo-bg">
-                <img src="https://i.postimg.cc/6Q6bwzFX/IMG-9460.jpg" width="1200" height="800" decoding="async" alt="DP.PORTFOLIO Paslaugos" loading="lazy">
+                <picture>
+                    <source srcset="assets/paslaugos-02.webp" type="image/webp">
+                    <img src="assets/paslaugos-02.jpg" width="1200" height="800" decoding="async" alt="DP.PORTFOLIO Paslaugos – asmeninė fotosesija gamtoje" loading="lazy" style="object-position: center 45%;">
+                </picture>
             </div>
         </div>
 
         <!-- Feature Board: Žeimenos Žirgai -->
         <div class="zeimenos-feature-board fade-in-up">
             <div class="zeimenos-feature-img">
-                <img src="https://i.postimg.cc/6Q6bwzFX/IMG-9460.jpg" width="1200" height="800" decoding="async" alt="Žeimenos Žirgai Švenčionėliuose" loading="lazy">
+                <picture>
+                    <source srcset="assets/hero-zeimenos-zirgai.webp" type="image/webp">
+                    <img src="assets/hero-zeimenos-zirgai.jpg" width="1086" height="800" decoding="async" alt="Žeimenos Žirgai Švenčionėliuose – raitelė ir šuolis per kliūtį" loading="lazy" style="object-position: 35% 45%;">
+                </picture>
             </div>
             <div class="zeimenos-feature-content">
                 <span class="zeimenos-badge">Equestrian &amp; Gamta &middot; Švenčionėliai, Lietuva</span>
@@ -413,7 +475,6 @@
                 <p style="font-size: var(--fs-sm); color: var(--text-muted); margin: 0;">Atsiliepimus gali pateikti tik klientai ir modeliai pagal asmeninį kvietimą el. paštu.</p>
             </div>
         </section>
-    <section class="portfolio-additions container" hidden><h2>Portretai</h2><div class="portrait-grid"></div></section>
 </main>
 
     <footer class="footer-minimal">

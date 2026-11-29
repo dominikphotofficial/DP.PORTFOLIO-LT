@@ -15,8 +15,8 @@
     <meta property="og:title" content="Paslaugos ir Kainos | DP.PORTFOLIO">
     <meta property="og:description" content="Asmeninės fotosesijos, automobilių fotografija ir ilgesnio formato vaizdo įrašai su baziniu montažu.">
     <meta property="og:url" content="https://portfolio.dominikphotofficial.lt/services.html">
-    <meta property="og:image" content="https://i.postimg.cc/6Q6bwzFX/IMG-9460.jpg">
-    <meta property="og:image:width" content="533">
+    <meta property="og:image" content="https://portfolio.dominikphotofficial.lt/assets/paslaugos-02.jpg">
+    <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="800">
     <meta property="og:locale" content="lt_LT">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
@@ -138,6 +138,8 @@
             font-size: var(--fs-xl);
             font-weight: var(--fw-bold);
             color: var(--accent);
+            white-space: nowrap;
+            flex-shrink: 0;
         }
         .service-price-sub {
             font-size: var(--fs-sm);
@@ -236,26 +238,6 @@
         .process-card p {
             color: var(--text-muted);
             margin: 0;
-        }
-        .samples-section {
-            margin-bottom: var(--sp-6);
-        }
-        .samples-section h3 {
-            font-size: var(--fs-xl);
-            margin-bottom: var(--sp-2);
-        }
-        .samples-section > div p {
-            color: var(--text-muted);
-        }
-        .samples-grid {
-            padding-inline: 0;
-            padding-bottom: 0;
-        }
-        .sample-item {
-            position: relative;
-        }
-        .sample-overlay {
-            display: none;
         }
         .booking-card {
             background: var(--bg);
@@ -670,6 +652,12 @@
         <div class="services-grid">
             <!-- Mini -->
             <div class="service-card fade-in-up">
+                <div class="service-img-wrapper">
+                    <picture>
+                        <source srcset="assets/paslaugos-01.webp" type="image/webp">
+                        <img src="assets/paslaugos-01.jpg" width="533" height="800" loading="lazy" decoding="async" alt="Automobilių renginys – juodas kupė su ugnies liepsnomis iš duslintuvų" class="service-img" style="object-position: center 80%;">
+                    </picture>
+                </div>
                 <div class="portrait-grid service-photos" data-album="service-photo_mini" hidden></div>
                 <div class="service-content">
                     <h3 class="service-title" data-copy="services-package-1">Mini Fotosesija</h3>
@@ -691,6 +679,12 @@
             <!-- Standard (Featured) -->
             <div class="service-card featured fade-in-up">
                 <span class="featured-badge">Populiariausias</span>
+                <div class="service-img-wrapper">
+                    <picture>
+                        <source srcset="assets/paslaugos-02.webp" type="image/webp">
+                        <img src="assets/paslaugos-02.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="Asmeninė fotosesija žalioje pievoje auksinės valandos šviesoje" class="service-img" style="object-position: center 45%;">
+                    </picture>
+                </div>
                 <div class="portrait-grid service-photos" data-album="service-photo_standard" hidden></div>
                 <div class="service-content">
                     <h3 class="service-title" data-copy="services-package-2">Standartinė</h3>
@@ -711,6 +705,12 @@
 
             <!-- Maxi -->
             <div class="service-card fade-in-up">
+                <div class="service-img-wrapper">
+                    <picture>
+                        <source srcset="assets/paslaugos-03.webp" type="image/webp">
+                        <img src="assets/paslaugos-03.jpg" width="1102" height="800" loading="lazy" decoding="async" alt="Žirgo ir raitelės šuolis per kliūtį Žeimenos žirgų stovykloje" class="service-img" style="object-position: center 35%;">
+                    </picture>
+                </div>
                 <div class="portrait-grid service-photos" data-album="service-photo_maxi" hidden></div>
                 <div class="service-content">
                     <h3 class="service-title" data-copy="services-package-3">Maksi (100+ Foto)</h3>
@@ -749,6 +749,46 @@
             </div>
         </div>
 
+        <!-- Mano darbai -->
+        <section class="my-works-section fade-in-up" id="mano-darbai">
+            <div class="my-works-header">
+                <h2>Mano darbai</h2>
+            </div>
+            <div class="dp-carousel dp-carousel--works" data-carousel="works" aria-label="Mano darbų karuselė">
+                <div class="dp-carousel-viewport">
+                    <div class="dp-carousel-track" role="list">
+                        <figure class="dp-carousel-slide" role="listitem">
+                            <picture>
+                                <source srcset="assets/paslaugos-01.webp" type="image/webp">
+                                <img src="assets/paslaugos-01.jpg" width="533" height="800" loading="lazy" decoding="async" alt="Automobilių renginys – juodas kupė su ugnies liepsnomis iš duslintuvų">
+                            </picture>
+                        </figure>
+                        <figure class="dp-carousel-slide" role="listitem">
+                            <picture>
+                                <source srcset="assets/paslaugos-02.webp" type="image/webp">
+                                <img src="assets/paslaugos-02.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="Asmeninė fotosesija žalioje pievoje auksinės valandos šviesoje">
+                            </picture>
+                        </figure>
+                        <figure class="dp-carousel-slide" role="listitem">
+                            <picture>
+                                <source srcset="assets/paslaugos-03.webp" type="image/webp">
+                                <img src="assets/paslaugos-03.jpg" width="1102" height="800" loading="lazy" decoding="async" alt="Žirgo ir raitelės šuolis per kliūtį Žeimenos žirgų stovykloje">
+                            </picture>
+                        </figure>
+                    </div>
+                    <button type="button" class="dp-carousel-arrow dp-carousel-prev" aria-label="Ankstesnė nuotrauka">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </button>
+                    <button type="button" class="dp-carousel-arrow dp-carousel-next" aria-label="Kita nuotrauka">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                </div>
+                <div class="dp-carousel-footer">
+                    <div class="dp-carousel-dots" role="tablist" aria-label="Mano darbų skaidrės"></div>
+                </div>
+            </div>
+        </section>
+
         <!-- How It Works Section -->
         <div class="process-section fade-in-up">
             <h3 class="process-title">Kaip Vyksta Bendradarbiavimas</h3>
@@ -774,18 +814,6 @@
                     <h4>Privati Galerija</h4>
                     <p data-copy="services-10">Nuotraukos patalpinamos jūsų asmeninėje Wfolio galerijoje, kurias galite peržiūrėti ir atsisiųsti pilna kokybe.</p>
                 </div>
-            </div>
-        </div>
-
-        <!-- Work Samples / Portfolio Preview -->
-        <div class="samples-section fade-in-up">
-            <div style="text-align: center; margin-bottom: var(--sp-4);">
-                <h3>Naujausi Darbų Pavyzdžiai</h3>
-                <p data-copy="services-11">Spustelėkite nuotrauką, norėdami ją padidinti</p>
-            </div>
-            <section class="portfolio-additions" hidden><h3>Portretai</h3><div class="portrait-grid"></div></section>
-                    <div class="samples-grid gallery-grid">
-                <div hidden data-horse-sample class="sample-item gallery-item"><img src="https://i.postimg.cc/6Q6bwzFX/IMG-9460.jpg" loading="lazy" alt="Žeimenos Žirgai"><div class="sample-overlay">Peržiūrėti</div></div>
             </div>
         </div>
 
