@@ -4133,6 +4133,63 @@
             return 'status-' + (status || 'Pending').replace(/\s+/g, '');
         }
 
+        function buildPhoneContactPills(rawPhone) {
+            const val = String(rawPhone || '').trim();
+            if (!val) return '';
+            const numberPart = val.replace(/\s*\((?:WhatsApp|Mob\.|WA\/Mob)\)\s*$/i, '').trim();
+            const cleanTel = numberPart.replace(/[^\d+]/g, '');
+            const waDigits = cleanTel.replace(/^\+/, '').replace(/\D/g, '');
+            const hasWhatsApp = /\((?:WhatsApp|WA\/Mob)\)/i.test(val);
+            const telPill = cleanTel
+                ? `<a href="tel:${escapeReview(cleanTel)}" class="quick-contact-pill phone">Tel: ${escapeReview(val)}</a>`
+                : `<span class="quick-contact-pill phone">Tel: ${escapeReview(val)}</span>`;
+            const waPill = (hasWhatsApp && waDigits.length >= 6)
+                ? `<a href="https://wa.me/${escapeReview(waDigits)}" target="_blank" rel="noopener noreferrer" class="quick-contact-pill social">WhatsApp ↗</a>`
+                : '';
+            return telPill + waPill;
+        }
+
+        function resolveSocialContactUrl(platformHint, value) {
+            const raw = String(value || '').trim();
+            if (!raw) return '';
+            const safeDirect = safeReviewLink(raw);
+            if (safeDirect) return safeDirect;
+
+            let platform = (platformHint || '').toLowerCase();
+            let handleSource = raw;
+            const prefixMatch = raw.match(/^([^:]{2,32}):\s*(.+)$/);
+            if (prefixMatch && !/^https?$/i.test(prefixMatch[1])) {
+                platform = prefixMatch[1].toLowerCase();
+                handleSource = prefixMatch[2].trim();
+                const safeAfterPrefix = safeReviewLink(handleSource);
+                if (safeAfterPrefix) return safeAfterPrefix;
+            }
+            const cleanHandle = handleSource.replace(/^@/, '').trim();
+            if (platform.includes('telegram')) {
+                return /^[a-zA-Z0-9_]{3,}$/.test(cleanHandle) ? `https://t.me/${cleanHandle}` : '';
+            }
+            if (platform.includes('tiktok')) {
+                return /^[a-zA-Z0-9._]+$/.test(cleanHandle) ? `https://www.tiktok.com/@${cleanHandle}` : '';
+            }
+            if (platform.includes('facebook') || platform.includes('messenger')) {
+                return /^[a-zA-Z0-9.]+$/.test(cleanHandle) ? `https://facebook.com/${cleanHandle}` : '';
+            }
+            if (platform.includes('discord') || platform.includes('kita')) {
+                return '';
+            }
+            return /^[a-zA-Z0-9._]+$/.test(cleanHandle) ? `https://instagram.com/${cleanHandle}` : '';
+        }
+
+        function buildSocialContactPill(displayValue, urlCandidate) {
+            const label = String(displayValue || '').trim();
+            if (!label) return '';
+            const href = resolveSocialContactUrl('', urlCandidate || label);
+            if (href) {
+                return `<a href="${escapeReview(href)}" target="_blank" rel="noopener noreferrer" class="quick-contact-pill social">${escapeReview(label)} ↗</a>`;
+            }
+            return `<span class="quick-contact-pill social">${escapeReview(label)}</span>`;
+        }
+
         // ==============================================================================
         // TFP UŽKLAUSŲ VALDYMAS IR FILTRAVIMAS
         // ==============================================================================
@@ -4179,7 +4236,7 @@
                     if (data.status !== statusVal) return false;
                 }
                 if (searchVal) {
-                    const text = `${data.name || ''} ${data.email || ''} ${data.instagram || ''} ${data.tiktok || ''} ${data.location || ''} ${data.idea || ''}`.toLowerCase();
+                    const text = `${data.name || ''} ${data.email || ''} ${data.phone || ''} ${data.social || ''} ${data.socialProfile || ''} ${data.instagram || ''} ${data.tiktok || ''} ${data.location || ''} ${data.idea || ''}`.toLowerCase();
                     if (!text.includes(searchVal)) return false;
                 }
                 return true;
@@ -4219,18 +4276,17 @@
                 const currentStatus = data.status || 'New';
 
                 // Quick contacts
+                const phoneLink = buildPhoneContactPills(raw.phone);
                 const emailLink = data.email ? `<a href="mailto:${data.email}" class="quick-contact-pill email">${data.email}</a>` : '';
                 let socialLink = '';
-                if (data.instagram) {
-                    const cleanHandle = data.instagram.replace(/^@/, '');
-                    const igUrl = cleanHandle.startsWith('http') ? cleanHandle : `https://instagram.com/${cleanHandle}`;
-                    socialLink = `<a href="${igUrl}" target="_blank" rel="noopener noreferrer" class="quick-contact-pill social">IG: ${data.instagram} ↗</a>`;
+                if (raw.social || raw.socialProfile) {
+                    socialLink = buildSocialContactPill(raw.social || raw.socialProfile, raw.socialProfile || raw.social);
+                } else if (raw.instagram) {
+                    socialLink = buildSocialContactPill(`Instagram: ${raw.instagram}`, `Instagram: ${raw.instagram}`);
                 }
                 let tiktokLink = '';
-                if (data.tiktok) {
-                    const cleanTt = data.tiktok.trim().replace(/^@/, '');
-                    const ttUrl = cleanTt.startsWith('http') ? cleanTt : `https://www.tiktok.com/@${cleanTt}`;
-                    tiktokLink = `<a href="${ttUrl}" target="_blank" rel="noopener noreferrer" class="quick-contact-pill social">TikTok: ${data.tiktok} ↗</a>`;
+                if (raw.tiktok && !(raw.social || '').toLowerCase().includes('tiktok')) {
+                    tiktokLink = buildSocialContactPill(`TikTok: ${raw.tiktok}`, `TikTok: ${raw.tiktok}`);
                 }
 
                 reqDiv.innerHTML = `
@@ -4243,6 +4299,7 @@
                     </div>
 
                     <div class="quick-contact-row">
+                        ${phoneLink}
                         ${emailLink}
                         ${socialLink}
                         ${tiktokLink}
@@ -4302,7 +4359,11 @@
                                 <input type="email" id="tfp-email-${data.id}" value="${data.email || ''}" class="admin-select">
                             </div>
                             <div>
-                                <label class="field-label">Instagram / Telegram</label>
+                                <label class="field-label">Socialinis tinklas (pasirinktas)</label>
+                                <input type="text" id="tfp-social-${data.id}" value="${data.social || data.socialProfile || ''}" class="admin-select" placeholder="Pvz., Telegram: @vardas">
+                            </div>
+                            <div>
+                                <label class="field-label">Instagram</label>
                                 <input type="text" id="tfp-instagram-${data.id}" value="${data.instagram || ''}" class="admin-select">
                             </div>
                             <div>
@@ -4311,7 +4372,7 @@
                             </div>
                             <div>
                                 <label class="field-label">Telefonas</label>
-                                <input type="text" id="tfp-phone-${data.id}" value="${data.phone || ''}" class="admin-select" placeholder="+370...">
+                                <input type="text" id="tfp-phone-${data.id}" value="${data.phone || ''}" class="admin-select" placeholder="+370... (WhatsApp)">
                             </div>
                         </div>
                         <div style="margin-top: 10px;">
@@ -4479,12 +4540,9 @@
                 const currentStatus = data.status || 'Pending';
 
                 // Quick contacts
-                const phoneLink = data.phone ? `<a href="tel:${data.phone.replace(/\s+/g, '')}" class="quick-contact-pill phone">Tel: ${data.phone}</a>` : '';
+                const phoneLink = buildPhoneContactPills(raw.phone);
                 const emailLink = data.email ? `<a href="mailto:${data.email}" class="quick-contact-pill email">${data.email}</a>` : '';
-                let socialLink = '';
-                if (data.socialProfile) {
-                    socialLink = `<a href="${data.socialProfile.startsWith('http') ? data.socialProfile : 'https://instagram.com/' + data.socialProfile.replace('@', '')}" target="_blank" rel="noopener noreferrer" class="quick-contact-pill social">${data.socialProfile} ↗</a>`;
-                }
+                const socialLink = raw.socialProfile ? buildSocialContactPill(raw.socialProfile, raw.socialProfile) : '';
 
                 reqDiv.innerHTML = `
                     <div class="req-header">
@@ -4728,6 +4786,7 @@
 
             const name = document.getElementById(`tfp-name-${id}`)?.value;
             const email = document.getElementById(`tfp-email-${id}`)?.value;
+            const social = document.getElementById(`tfp-social-${id}`)?.value;
             const instagram = document.getElementById(`tfp-instagram-${id}`)?.value;
             const tiktok = document.getElementById(`tfp-tiktok-${id}`)?.value;
             const phone = document.getElementById(`tfp-phone-${id}`)?.value;
@@ -4742,9 +4801,13 @@
             };
             if (name !== undefined) updateData.name = name.trim();
             if (email !== undefined) updateData.email = email.trim();
+            if (social !== undefined) {
+                updateData.social = social.trim().slice(0, 150);
+                updateData.socialProfile = resolveSocialContactUrl('', social.trim()) || social.trim().slice(0, 200);
+            }
             if (instagram !== undefined) updateData.instagram = instagram.trim();
             if (tiktok !== undefined) updateData.tiktok = tiktok.trim();
-            if (phone !== undefined) updateData.phone = phone.trim();
+            if (phone !== undefined) updateData.phone = phone.trim().slice(0, 30);
             if (idea !== undefined) updateData.idea = idea.trim();
             if (extra_info !== undefined) updateData.extra_info = extra_info.trim();
 
@@ -8267,7 +8330,7 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
                 clientName: item.name || 'Modelis',
                 clientEmail: item.email || '',
                 clientPhone: item.phone || '',
-                socialProfile: item.instagram || '',
+                socialProfile: item.social || item.socialProfile || item.instagram || '',
                 serviceName: 'TFP Fotosesija / Model Release',
                 preferredDate: item.date_time || new Date().toISOString().split('T')[0],
                 location: item.location || 'Kaunas / Vilnius',
@@ -8298,7 +8361,7 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
                     clientName: item?.name || 'Modelis',
                     clientEmail: pendingEmailData.email || item?.email || '',
                     clientPhone: item?.phone || '',
-                    socialProfile: item?.instagram || '',
+                    socialProfile: item?.social || item?.socialProfile || item?.instagram || '',
                     serviceName: 'TFP Fotosesija / Model Release',
                     preferredDate: pendingEmailData.newDate || item?.date_time || new Date().toISOString().split('T')[0],
                     location: pendingEmailData.newLoc || item?.location || 'Kaunas / Vilnius',

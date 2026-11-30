@@ -84,11 +84,11 @@
   ],
   [
    "services-12",
-   "Dažniausiai Užduodami Klausimai"
+   "Jei norite daugiau sužinoti apie fotosesijas ir sąlygas"
   ],
   [
    "services-13",
-   "Viskas, ką verta žinoti apie fotosesijų užsakymą, 50% avanso mokėjimus, nemokamą TFP kūrybą bei paruoštų nuotraukų pristatymą."
+   "Viskas apie 50% avanso rezervaciją, pasiruošimą, oro sąlygas, aprangą bei nuotraukų pristatymą Wfolio galerijoje – atskirame DUK puslapyje."
   ],
   [
    "services-14",
@@ -282,7 +282,7 @@
   ],
   [
    "tfp-booking-6",
-   "Gavau jūsų anketą. Peržiūrėsiu idėją ir susisieksiu el. paštu arba per „Instagram“."
+   "Gavau jūsų anketą. Peržiūrėsiu idėją ir susisieksiu el. paštu arba jūsų pasirinktu kontaktu."
   ],
   [
    "tfp-booking-7",
@@ -295,6 +295,16 @@
   [
    "tfp-booking-9",
    "Ką apie kūrybinį procesą ir gautus kadrus sako ankstesnių TFP fotosesijų dalyviai."
+  ]
+ ],
+ "faq.html": [
+  [
+   "faq-1",
+   "Dažniausiai Užduodami Klausimai"
+  ],
+  [
+   "faq-2",
+   "Viskas, ką verta žinoti apie fotosesijų užsakymą, 50% avanso mokėjimus, TFP bendradarbiavimą bei paruoštų nuotraukų pristatymą."
   ]
  ],
  "contacts.html": [],

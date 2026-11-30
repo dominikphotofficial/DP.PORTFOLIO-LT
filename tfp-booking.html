@@ -476,6 +476,7 @@
                     <a href="biography.html" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Biografija</span></a>
                     <a href="about.html" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">Apie</span></a>
                     <a href="contacts.html" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">Kontaktai</span></a>
+                    <a href="faq.html" class="nav-link nav-secondary"><span class="nav-label-text">DUK</span></a>
                     <a href="privacy-policy.html" class="nav-link nav-secondary"><span class="nav-label-text">Privatumo Politika</span></a>
                     <a href="terms-of-service.html" class="nav-link nav-secondary"><span class="nav-label-text">Paslaugų Sąlygos</span></a>
                 </nav>
@@ -608,6 +609,19 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- FAQ Callout Redirect -->
+                <aside class="dp-faq-callout dp-faq-callout--compact" aria-label="Dažniausiai užduodami klausimai">
+                    <div>
+                        <span class="dp-faq-callout-tag">DUK ir Sąlygos</span>
+                        <h4 class="dp-faq-callout-title">Jei norite daugiau sužinoti apie TFP</h4>
+                        <p class="dp-faq-callout-text">Kaip vyksta atranka, pasiruošimas fotosesijai, oro sąlygos ir nuotraukų perdavimas – visus atsakymus rasite DUK puslapyje.</p>
+                    </div>
+                    <a href="faq.html" class="dp-faq-arrow-link">
+                        <span>Peržiūrėti DUK puslapį</span>
+                        <span class="dp-faq-arrow-icon" aria-hidden="true">&rarr;</span>
+                    </a>
+                </aside>
             </div>
 
             <!-- Right Form Card -->
@@ -618,7 +632,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                     </div>
                     <h3>Ačiū už Registraciją!</h3>
-                    <p data-copy="tfp-booking-6">Gavau jūsų anketą. Peržiūrėsiu idėją ir susisieksiu el. paštu arba per „Instagram“.</p>
+                    <p data-copy="tfp-booking-6">Gavau jūsų anketą. Peržiūrėsiu idėją ir susisieksiu el. paštu arba jūsų pasirinktu kontaktu.</p>
                     <a href="index.html" class="submit-tfp-btn" style="text-decoration: none; width: auto; display: inline-block; padding: 14px 35px;">Grįžti į Pradžią</a>
                 </div>
 
@@ -641,15 +655,33 @@
                             </div>
                         </div>
 
-                        <div class="form-row-2">
-                            <div class="input-group">
-                                <label class="input-label" for="tfp-instagram">Instagram / Telegram *</label>
-                                <input type="text" id="tfp-instagram" maxlength="150" name="instagram" class="form-control" placeholder="@jusu_profilis arba nuoroda" required>
+                        <div class="input-group">
+                            <label class="input-label" for="tfp-social-platform">Socialinis tinklas susisiekimui (kur patogiau parašyti) *</label>
+                            <div class="contact-channel-split">
+                                <select id="tfp-social-platform" class="form-control" aria-label="Pasirinkite socialinį tinklą">
+                                    <option value="Instagram">Instagram</option>
+                                    <option value="Telegram">Telegram</option>
+                                    <option value="Facebook / Messenger">Facebook / Messenger</option>
+                                    <option value="TikTok">TikTok</option>
+                                    <option value="Discord">Discord</option>
+                                    <option value="Kita">Kita platforma</option>
+                                </select>
+                                <input type="text" id="tfp-social" maxlength="135" name="social" class="form-control" placeholder="@jusu_instagram arba nuoroda" required aria-label="Socialinio tinklo profilis arba nuoroda">
                             </div>
-                            <div class="input-group">
-                                <label class="input-label" for="tfp-tiktok">TikTok slapyvardis *</label>
-                                <input type="text" id="tfp-tiktok" maxlength="150" name="tiktok" class="form-control" placeholder="@jusu_tiktok" required>
+                            <span class="contact-channel-note">Pasirinkite patogiausią socialinį tinklą ir įrašykite savo slapyvardį arba profilio nuorodą.</span>
+                        </div>
+
+                        <div class="input-group">
+                            <label class="input-label" for="tfp-phone">Telefono numeris ir susisiekimo būdas (neprivaloma)</label>
+                            <div class="contact-channel-split">
+                                <select id="tfp-phone-channel" class="form-control" aria-label="Pasirinkite susisiekimo būdą telefonu">
+                                    <option value="WhatsApp">WhatsApp</option>
+                                    <option value="Mobilusis">Mobilusis (Skambutis / SMS)</option>
+                                    <option value="WhatsApp ir Mobilusis">WhatsApp arba Mobilusis</option>
+                                </select>
+                                <input type="tel" id="tfp-phone" maxlength="18" name="phone" class="form-control" placeholder="+370 600 00000" autocomplete="tel">
                             </div>
+                            <span class="contact-channel-note">Pasirinkite, ar patogiau gauti žinutę per „WhatsApp“, ar susisiekti mobiliuoju telefonu.</span>
                         </div>
 
                         <div class="form-row-2">
@@ -749,6 +781,7 @@
                     <span class="footer-col-label">Informacija</span>
                     <a href="about.html">Apie</a>
                     <a href="contacts.html">Kontaktai</a>
+                    <a href="faq.html">DUK</a>
                     <a href="privacy-policy.html">Privatumo Politika</a>
                     <a href="terms-of-service.html">Paslaugų Sąlygos</a>
                 </div>
@@ -962,6 +995,41 @@
             photoInput.value = ''; 
         });
 
+        const socialPlatformSelect = document.getElementById('tfp-social-platform');
+        const socialInput = document.getElementById('tfp-social');
+        const socialPlaceholders = {
+            'Instagram': '@jusu_instagram arba nuoroda',
+            'Telegram': '@jusu_telegram arba t.me/...',
+            'Facebook / Messenger': 'Vardas Pavardė arba fb.com/...',
+            'TikTok': '@jusu_tiktok',
+            'Discord': 'vartotojas arba vartotojas#0000',
+            'Kita': 'Platformos pavadinimas ir profilis'
+        };
+        if (socialPlatformSelect && socialInput) {
+            const syncSocialPlaceholder = () => {
+                socialInput.placeholder = socialPlaceholders[socialPlatformSelect.value] || '@jusu_profilis arba nuoroda';
+            };
+            socialPlatformSelect.addEventListener('change', syncSocialPlaceholder);
+            syncSocialPlaceholder();
+        }
+
+        function resolveSocialProfileUrl(platform, value) {
+            const trimmed = (value || '').trim();
+            if (!trimmed) return '';
+            if (/^https?:\/\//i.test(trimmed)) return trimmed.slice(0, 200);
+            const handle = trimmed.replace(/^@/, '');
+            if (platform === 'Instagram' && /^[a-zA-Z0-9._]+$/.test(handle)) {
+                return `https://instagram.com/${handle}`.slice(0, 200);
+            }
+            if (platform === 'Telegram' && /^[a-zA-Z0-9_]{3,}$/.test(handle)) {
+                return `https://t.me/${handle}`.slice(0, 200);
+            }
+            if (platform === 'TikTok' && /^[a-zA-Z0-9._]+$/.test(handle)) {
+                return `https://www.tiktok.com/@${handle}`.slice(0, 200);
+            }
+            return `${platform}: ${trimmed}`.slice(0, 200);
+        }
+
         // Form submission
         document.getElementById('tfp-firebase-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -971,23 +1039,38 @@
             submitBtn.innerHTML = `<span>Siunčiama...</span>`;
 
             try {
-                let socialVal = document.getElementById('tfp-instagram').value.trim();
-                let tiktokVal = document.getElementById('tfp-tiktok').value.trim();
-                if (!tiktokVal) {
+                const socialPlatform = document.getElementById('tfp-social-platform')?.value || 'Instagram';
+                const socialVal = (document.getElementById('tfp-social')?.value || '').trim();
+                if (!socialVal) {
                     submitBtn.disabled = false;
-                    submitBtn.innerHTML = `<span>Siųsti registraciją</span>`;
-                    document.getElementById('tfp-tiktok').focus();
+                    submitBtn.innerHTML = `<span>Siųsti Registraciją</span>`;
+                    document.getElementById('tfp-social')?.focus();
                     return;
                 }
-                let tgMatch = socialVal.match(/(?:tg|тг|telegram)[:\s]*@?([a-zA-Z0-9_]+)/i);
-                let socialLink = tgMatch ? `https://t.me/${tgMatch[1]}` : socialVal;
+
+                const rawPhone = (document.getElementById('tfp-phone')?.value || '').replace(/\s+/g, ' ').trim();
+                const phoneChannel = document.getElementById('tfp-phone-channel')?.value || 'WhatsApp';
+                const phoneSuffixMap = {
+                    'WhatsApp': '(WhatsApp)',
+                    'Mobilusis': '(Mob.)',
+                    'WhatsApp ir Mobilusis': '(WA/Mob)'
+                };
+                const phoneSuffix = phoneSuffixMap[phoneChannel] || '(WhatsApp)';
+                const phoneVal = rawPhone
+                    ? `${rawPhone.slice(0, Math.max(1, 30 - phoneSuffix.length - 1))} ${phoneSuffix}`.slice(0, 30)
+                    : '';
+
+                const socialDisplay = `${socialPlatform}: ${socialVal}`.slice(0, 150);
+                const socialLink = resolveSocialProfileUrl(socialPlatform, socialVal);
 
                 const requestData = {
                     publicationConsent: document.getElementById('publication-consent').value === 'yes',
                     name: document.getElementById('tfp-name').value.trim(),
                     email: document.getElementById('tfp-email').value.trim(),
-                    instagram: socialVal,
-                    tiktok: tiktokVal,
+                    phone: phoneVal,
+                    instagram: socialPlatform === 'Instagram' ? socialVal.slice(0, 150) : '',
+                    tiktok: socialPlatform === 'TikTok' ? socialVal.slice(0, 150) : '',
+                    social: socialDisplay,
                     socialProfile: socialLink,
                     date_time: document.getElementById('datetime-picker').value,
                     location: document.getElementById('tfp-location').value.trim(),
