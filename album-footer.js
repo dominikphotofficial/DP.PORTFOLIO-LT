@@ -30,7 +30,7 @@
                 <div class="footer-editorial-grid">
                     <div class="footer-brand-col">
                         <a href="${rootPrefix}index.html" class="footer-logo" aria-label="DP.PORTFOLIO"><span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" alt="DP.PORTFOLIO" class="logo-img"></span><span class="logo-sub">Portfolio</span></a>
-                        <p class="footer-tagline">Erdvė &middot; Šviesa &middot; Emocija — autorinė fotografija ir vaizdo įrašai.</p>
+                        <p class="footer-tagline">Asmeninė, automobilių ir renginių fotografija bei vaizdo įrašai &middot; Kaunas, Švenčionėliai, Lietuva.</p>
                         <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                     </div>
                     <div class="footer-nav-col">
@@ -44,8 +44,9 @@
                         <span class="footer-col-label">Informacija</span>
                         <a href="${rootPrefix}about.html">Apie</a>
                         <a href="${rootPrefix}contacts.html">Kontaktai</a>
-                        <a href="${rootPrefix}privacy-policy.html">Privatumo Politika</a>
-                        <a href="${rootPrefix}terms-of-service.html">Paslaugų Sąlygos</a>
+                        <a href="${rootPrefix}faq.html">DUK</a>
+                        <a href="${rootPrefix}privacy-policy.html">Privatumo politika</a>
+                        <a href="${rootPrefix}terms-of-service.html">Paslaugų sąlygos</a>
                     </div>
                 </div>
                 <div class="footer-min-bottom">

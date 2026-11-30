@@ -1,3 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin.html
+Disallow: /client-gallery.html
+Disallow: /api/
+
 Sitemap: https://portfolio.dominikphotofficial.lt/sitemap.xml

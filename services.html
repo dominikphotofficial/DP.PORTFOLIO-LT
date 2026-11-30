@@ -6,16 +6,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fotografijos Paslaugos ir Kainos | DP.PORTFOLIO</title>
-    <meta name="description" content="Profesionalios fotosesijos Kaune nuo 15 €: Mini, Standartinė, Maksi serijos ir ilgesnio formato vaizdo įrašai su baziniu montažu. Užsisakykite internetu.">
+    <title>Fotosesijos Kaune – Paslaugos ir Kainos | DP.PORTFOLIO</title>
+    <meta name="description" content="Fotosesijos Kaune nuo 15 €: Mini (15 €), Standartinė (30 €), Maksi (45 €) ir ilgesnio formato vaizdo filmavimas (60 €). Aiškios kainos ir Wfolio galerija.">
     <meta name="keywords" content="fotosesijos kaina Kaunas, fotografas Kaune kainos, automobilių fotosesija, asmeninė fotosesija, renginių fotografas, vaizdo filmavimas Kaunas, DP.PORTFOLIO">
     <meta name="author" content="Dominik Šuškevič, DP.PORTFOLIO">
     <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
     <link rel="canonical" href="https://portfolio.dominikphotofficial.lt/services.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="DP.PORTFOLIO">
-    <meta property="og:title" content="Fotografijos Paslaugos ir Kainos | DP.PORTFOLIO">
-    <meta property="og:description" content="Profesionalios fotosesijos Kaune nuo 15 €: Mini, Standartinė, Maksi serijos ir ilgesnio formato vaizdo įrašai su baziniu montažu. Užsisakykite internetu.">
+    <meta property="og:title" content="Fotosesijos Kaune – Paslaugos ir Kainos | DP.PORTFOLIO">
+    <meta property="og:description" content="Fotosesijos Kaune nuo 15 €: Mini (15 €), Standartinė (30 €), Maksi (45 €) ir ilgesnio formato vaizdo filmavimas (60 €). Aiškios kainos ir Wfolio galerija.">
     <meta property="og:url" content="https://portfolio.dominikphotofficial.lt/services.html">
     <meta property="og:image" content="https://portfolio.dominikphotofficial.lt/assets/paslaugos-02.jpg">
     <meta property="og:image:width" content="1200">
@@ -23,8 +23,8 @@
     <meta property="og:image:alt" content="DP.PORTFOLIO – Fotografijos paslaugos ir fotosesijos Kaune">
     <meta property="og:locale" content="lt_LT">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Fotografijos Paslaugos ir Kainos | DP.PORTFOLIO">
-    <meta name="twitter:description" content="Profesionalios fotosesijos Kaune nuo 15 €: Mini, Standartinė, Maksi serijos ir ilgesnio formato vaizdo įrašai su baziniu montažu.">
+    <meta name="twitter:title" content="Fotosesijos Kaune – Paslaugos ir Kainos | DP.PORTFOLIO">
+    <meta name="twitter:description" content="Fotosesijos Kaune nuo 15 €: Mini, Standartinė, Maksi serijos ir ilgesnio formato vaizdo įrašai su baziniu montažu.">
     <meta name="twitter:image" content="https://portfolio.dominikphotofficial.lt/assets/paslaugos-02.jpg">
     <meta name="twitter:image:alt" content="DP.PORTFOLIO – Fotografijos paslaugos ir fotosesijos Kaune">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
@@ -238,6 +238,7 @@
             color: var(--accent);
             margin-bottom: var(--sp-2);
         }
+        .process-card h3,
         .process-card h4 {
             font-size: var(--fs-base);
             font-weight: var(--fw-bold);
@@ -470,8 +471,8 @@
           "@type": "WebPage",
           "@id": "https://portfolio.dominikphotofficial.lt/services.html#webpage",
           "url": "https://portfolio.dominikphotofficial.lt/services.html",
-          "name": "Fotografijos Paslaugos ir Kainos | DP.PORTFOLIO",
-          "description": "Profesionalios fotosesijos Kaune nuo 15 €: Mini, Standartinė, Maksi serijos ir ilgesnio formato vaizdo įrašai su baziniu montažu. Užsisakykite internetu.",
+          "name": "Fotosesijos Kaune – Paslaugos ir Kainos | DP.PORTFOLIO",
+          "description": "Fotosesijos Kaune nuo 15 €: Mini (15 €), Standartinė (30 €), Maksi (45 €) ir ilgesnio formato vaizdo filmavimas (60 €). Aiškios kainos ir Wfolio galerija.",
           "inLanguage": "lt",
           "isPartOf": { "@id": "https://portfolio.dominikphotofficial.lt/#website" },
           "breadcrumb": { "@id": "https://portfolio.dominikphotofficial.lt/services.html#breadcrumb" }
@@ -500,23 +501,25 @@
           "serviceType": "Fotografija ir vaizdo filmavimas",
           "name": "DP.PORTFOLIO Fotografijos ir Vaizdo Paslaugos",
           "provider": {
-            "@type": "ProfessionalService",
+            "@type": ["ProfessionalService", "LocalBusiness"],
             "@id": "https://portfolio.dominikphotofficial.lt/#organization",
             "name": "DP.PORTFOLIO",
+            "telephone": "+37062337615",
+            "email": "info@dominikphotofficial.lt",
             "url": "https://portfolio.dominikphotofficial.lt/"
           },
-          "areaServed": {
-            "@type": "City",
-            "name": "Kaunas"
-          },
+          "areaServed": [
+            { "@type": "City", "name": "Kaunas" },
+            { "@type": "City", "name": "Švenčionėliai" }
+          ],
           "hasOfferCatalog": {
             "@type": "OfferCatalog",
             "name": "Fotosesijų ir vaizdo paslaugų paketai",
             "itemListElement": [
               {
                 "@type": "Offer",
-                "name": "Mini Fotosesija",
-                "description": "30–45 min. trukmės fotosesija, 1 pasirinkta lokacija Kaune, 15 retušuotų nuotraukų, paruošimas per 5 darbo dienas.",
+                "name": "Mini fotosesija",
+                "description": "30–45 min. fotosesija vienoje pasirinktoje vietoje Kaune, 15 retušuotų nuotraukų, paruošimas per 5 darbo dienas.",
                 "price": "15.00",
                 "priceCurrency": "EUR",
                 "availability": "https://schema.org/InStock",
@@ -525,7 +528,7 @@
               {
                 "@type": "Offer",
                 "name": "Standartinė fotosesija",
-                "description": "60–90 min. fotosesija, 2–3 lokacijos arba aprangos kaita, 40+ retušuotų nuotraukų asmeninėje Wfolio galerijoje be glaudinimo.",
+                "description": "60–90 min. fotosesija, 2–3 lokacijos arba aprangos kaita, 40+ retušuotų nuotraukų per 5–10 d.d. asmeninėje Wfolio galerijoje be glaudinimo.",
                 "price": "30.00",
                 "priceCurrency": "EUR",
                 "availability": "https://schema.org/InStock",
@@ -533,8 +536,8 @@
               },
               {
                 "@type": "Offer",
-                "name": "Maksi (100+ Foto)",
-                "description": "2–3 val. trukmės fotosesija, kelių lokacijų ir derinių keitimas, 100+ paruoštų kadrų pilna raiška be glaudinimo.",
+                "name": "Maksi (100+ nuotraukų)",
+                "description": "2–3 val. fotosesija keliose vietose su aprangos kaita, 100+ paruoštų kadrų pilna raiška per 7–14 d.d. be kokybės glaudinimo.",
                 "price": "45.00",
                 "priceCurrency": "EUR",
                 "availability": "https://schema.org/InStock",
@@ -542,8 +545,8 @@
               },
               {
                 "@type": "Offer",
-                "name": "Vaizdo Filmavimas",
-                "description": "Ilgesnio formato horizontalus vaizdo įrašas (renginio įrašas arba YouTube formatas) su baziniu vaizdo ir garso montažu.",
+                "name": "Vaizdo filmavimas",
+                "description": "Ilgesnio formato horizontalus vaizdo įrašas renginiams ar YouTube formatui su tvarkingu baziniu vaizdo ir garso montažu.",
                 "price": "60.00",
                 "priceCurrency": "EUR",
                 "availability": "https://schema.org/InStock",
@@ -609,11 +612,11 @@
     <main class="services-section">
         <!-- Hero Section -->
         <div class="section-header fade-in-up">
-            <span class="section-tag">DP.PORTFOLIO Paslaugos</span>
+            <span class="section-tag">Paslaugos ir kainos · Kaunas ir Švenčionėliai</span>
             <h1 data-copy="services-1">Fotografija &amp; Vaizdo įrašai</h1>
             <p>
-                Asmeninės, kūrybinės ir automobilių fotosesijos bei ilgesnio formato vaizdo įrašai su baziniu montažu.
-                Kiekvienas projektas derinamas individualiai, skiriant dėmesį natūraliai šviesai ir aiškiai kompozicijai.
+                Asmeninės, automobilių ir renginių fotosesijos bei ilgesnio formato horizontalūs vaizdo įrašai.
+                Žemiau pateiktos galutinės paketų kainos, trukmė ir tikslus paruoštų kadrų skaičius be paslėptų mokesčių.
             </p>
         </div>
 
@@ -629,19 +632,19 @@
                 </div>
                 <div class="portrait-grid service-photos" data-album="service-photo_mini" hidden></div>
                 <div class="service-content">
-                    <h3 class="service-title" data-copy="services-package-1">Mini Fotosesija</h3>
+                    <h2 class="service-title" data-copy="services-package-1">Mini fotosesija</h2>
                     <div class="service-price-block">
                         <span class="service-price" data-price-copy="services-2">15 €</span>
                         <span class="service-price-sub">/ pradinis paketas</span>
                     </div>
                     <ul class="service-features">
-                        <li data-copy="services-package-5">30–45 min. trukmės fotosesija</li>
-                        <li data-copy="services-package-6">1 pasirinkta lokacija Kaune</li>
+                        <li data-copy="services-package-5">30–45 min. fotosesija</li>
+                        <li data-copy="services-package-6">1 pasirinkta vieta Kaune</li>
                         <li data-copy="services-package-7">15 retušuotų nuotraukų</li>
-                        <li data-copy="services-package-8">Spalvų ir šviesos balansas</li>
+                        <li data-copy="services-package-8">Spalvų ir šviesos korekcija</li>
                         <li data-copy="services-package-9">Paruošimas per 5 darbo dienas</li>
                     </ul>
-                    <button type="button" class="select-service-btn" disabled onclick="window.selectService('photo_mini', 15)">Pasirinkti Paketą</button>
+                    <button type="button" class="select-service-btn" disabled onclick="window.selectService('photo_mini', 15)">Pasirinkti paketą</button>
                 </div>
             </div>
 
@@ -656,19 +659,19 @@
                 </div>
                 <div class="portrait-grid service-photos" data-album="service-photo_standard" hidden></div>
                 <div class="service-content">
-                    <h3 class="service-title" data-copy="services-package-2">Standartinė</h3>
+                    <h2 class="service-title" data-copy="services-package-2">Standartinė</h2>
                     <div class="service-price-block">
                         <span class="service-price" data-price-copy="services-3">30 €</span>
                         <span class="service-price-sub">/ optimalus pasirinkimas</span>
                     </div>
                     <ul class="service-features">
                         <li data-copy="services-package-10">60–90 min. fotosesija</li>
-                        <li data-copy="services-package-11">2–3 lokacijos arba aprangos kaita</li>
+                        <li data-copy="services-package-11">2–3 vietos arba aprangos kaita</li>
                         <li data-copy="services-package-12">40+ retušuotų nuotraukų</li>
-                        <li data-copy="services-package-13">Asmeninė Wfolio galerija be glaudinimo</li>
+                        <li data-copy="services-package-13">Wfolio galerija be glaudinimo (5–10 d.d.)</li>
                         <li data-copy="services-package-14">Pagalba pozavimui ir idėjos suderinimas</li>
                     </ul>
-                    <button type="button" class="select-service-btn" disabled onclick="window.selectService('photo_standard', 30)">Pasirinkti Paketą</button>
+                    <button type="button" class="select-service-btn" disabled onclick="window.selectService('photo_standard', 30)">Pasirinkti paketą</button>
                 </div>
             </div>
 
@@ -682,19 +685,19 @@
                 </div>
                 <div class="portrait-grid service-photos" data-album="service-photo_maxi" hidden></div>
                 <div class="service-content">
-                    <h3 class="service-title" data-copy="services-package-3">Maksi (100+ Foto)</h3>
+                    <h2 class="service-title" data-copy="services-package-3">Maksi (100+ nuotraukų)</h2>
                     <div class="service-price-block">
                         <span class="service-price" data-price-copy="services-4">45 €</span>
                         <span class="service-price-sub">/ pilna serija</span>
                     </div>
                     <ul class="service-features">
-                        <li data-copy="services-package-15">2–3 val. trukmės fotosesija</li>
-                        <li data-copy="services-package-16">Kelių lokacijų ir derinių keitimas</li>
-                        <li data-copy="services-package-17">100+ paruoštų kadrų pilna raiška</li>
-                        <li data-copy="services-package-18">Failai be kokybės glaudinimo</li>
-                        <li data-copy="services-package-19">Išsamesnė serija renginiams ar įvaizdžiui</li>
+                        <li data-copy="services-package-15">2–3 val. fotosesija</li>
+                        <li data-copy="services-package-16">Kelios vietos ir aprangos deriniai</li>
+                        <li data-copy="services-package-17">100+ kadrų pilna raiška (7–14 d.d.)</li>
+                        <li data-copy="services-package-18">Failai Wfolio galerijoje be glaudinimo</li>
+                        <li data-copy="services-package-19">Tinka renginiams, automobiliams ar įvaizdžiui</li>
                     </ul>
-                    <button type="button" class="select-service-btn" disabled onclick="window.selectService('photo_maxi', 45)">Pasirinkti Paketą</button>
+                    <button type="button" class="select-service-btn" disabled onclick="window.selectService('photo_maxi', 45)">Pasirinkti paketą</button>
                 </div>
             </div>
 
@@ -702,18 +705,18 @@
             <div class="service-card fade-in-up">
                 <div class="portrait-grid service-photos" data-album="service-video_basic" hidden></div>
                 <div class="service-content">
-                    <h3 class="service-title" data-copy="services-package-4">Vaizdo Filmavimas</h3>
+                    <h2 class="service-title" data-copy="services-package-4">Vaizdo filmavimas</h2>
                     <div class="service-price-block">
                         <span class="service-price" data-price-copy="services-5">60 €</span>
                         <span class="service-price-sub">/ ilgesnis vaizdo įrašas</span>
                     </div>
                     <ul class="service-features">
-                        <li data-copy="services-package-20">Ilgesnio formato vaizdo įrašas (renginio įrašas arba YouTube formatas)</li>
-                        <li data-copy="services-package-21">Bazinis, paprastas vaizdo ir garso montažas</li>
-                        <li data-copy="services-package-22">Horizontalus formatas (nekuriu trumpų Reels ar TikTok klipų)</li>
-                        <li data-copy="services-package-23">Be sudėtingo kino montažo ar specialiųjų efektų</li>
+                        <li data-copy="services-package-20">Ilgesnio formato įrašas (renginiai, YouTube formatas)</li>
+                        <li data-copy="services-package-21">Tvarkingas bazinis vaizdo ir garso montažas</li>
+                        <li data-copy="services-package-22">Tik horizontalus 16:9 formatas (be trumpų Reels / TikTok)</li>
+                        <li data-copy="services-package-23">Paruošimas per 7–14 d.d. be sudėtingų efektų</li>
                     </ul>
-                    <button type="button" class="select-service-btn" disabled onclick="window.selectService('video_basic', 60)">Pasirinkti Paketą</button>
+                    <button type="button" class="select-service-btn" disabled onclick="window.selectService('video_basic', 60)">Pasirinkti paketą</button>
                 </div>
             </div>
         </div>
@@ -760,28 +763,28 @@
 
         <!-- How It Works Section -->
         <div class="process-section fade-in-up">
-            <h3 class="process-title">Kaip Vyksta Bendradarbiavimas</h3>
-            <p class="process-subtitle" data-copy="services-6">Skaidrus ir sklandus kelias nuo pirmosios idėjos iki paruoštos nuotraukų galerijos.</p>
+            <h2 class="process-title">Kaip vyksta bendradarbiavimas</h2>
+            <p class="process-subtitle" data-copy="services-6">Aiški eiga nuo pirmojo susirašymo iki paruoštos nuotraukų galerijos.</p>
             <div class="process-grid">
                 <div class="process-card">
                     <div class="process-num">01</div>
-                    <h4>Rezervacija & Idėja</h4>
-                    <p data-copy="services-7">Užpildote formą, pasirenkate datą ir aprašote savo norus. Kartu suderiname aprangą, stilių ir lokaciją.</p>
+                    <h3>Užklausa ir planas</h3>
+                    <p data-copy="services-7">Užpildote formą ir pasirenkate datą. Kartu suderiname vietą, aprangą bei nuotaiką.</p>
                 </div>
                 <div class="process-card">
                     <div class="process-num">02</div>
-                    <h4>Fotosesija</h4>
-                    <p data-copy="services-8">Rami fotosesija be streso ir skubėjimo. Būkite savimi – patarsiu, kaip jaustis natūraliai ir laisvai.</p>
+                    <h3>Fotosesija</h3>
+                    <p data-copy="services-8">Dirbame ramiai ir be skubėjimo. Jei fotografuojatės pirmą kartą – padėsiu su pozomis.</p>
                 </div>
                 <div class="process-card">
                     <div class="process-num">03</div>
-                    <h4>Autorinis Retušas</h4>
-                    <p data-copy="services-9">Kruopščiai atrenkami geriausi kadrai, atliekamas natūralus odos retušas ir individuali spalvų korekcija.</p>
+                    <h3>Atranka ir korekcija</h3>
+                    <p data-copy="services-9">Atrenku geriausius kadrus, sutvarkau šviesą, spalvas ir atlieku švarų, natūralų retušą.</p>
                 </div>
                 <div class="process-card">
                     <div class="process-num">04</div>
-                    <h4>Privati Galerija</h4>
-                    <p data-copy="services-10">Nuotraukos patalpinamos jūsų asmeninėje Wfolio galerijoje, kurias galite peržiūrėti ir atsisiųsti pilna kokybe.</p>
+                    <h3>Privati Wfolio galerija</h3>
+                    <p data-copy="services-10">Nuotraukas atsiunčiu į jūsų privačią Wfolio galeriją – peržiūrėti ir atsisiųsti galite pilna raiška.</p>
                 </div>
             </div>
         </div>
@@ -789,9 +792,9 @@
         <!-- FAQ Callout Redirect -->
         <aside class="dp-faq-callout fade-in-up" aria-label="Dažniausiai užduodami klausimai">
             <div>
-                <span class="dp-faq-callout-tag">DUK ir Informacija</span>
+                <span class="dp-faq-callout-tag">DUK ir informacija</span>
                 <h2 class="dp-faq-callout-title" data-copy="services-12">Jei norite daugiau sužinoti apie fotosesijas ir sąlygas</h2>
-                <p class="dp-faq-callout-text" data-copy="services-13">Viskas apie 50% avanso rezervaciją, pasiruošimą, oro sąlygas, aprangą bei nuotraukų pristatymą Wfolio galerijoje – atskirame DUK puslapyje.</p>
+                <p class="dp-faq-callout-text" data-copy="services-13">Viskas apie 50 % avanso rezervaciją, pasiruošimą, oro sąlygas, aprangą bei nuotraukų perdavimą Wfolio galerijoje – atskirame DUK puslapyje.</p>
             </div>
             <a href="faq.html" class="dp-faq-arrow-link">
                 <span>Peržiūrėti DUK puslapį</span>
@@ -805,7 +808,7 @@
             <div class="reviews-header">
                 <span class="section-tag">Atsiliepimai</span>
                 <h2 data-copy="services-14">Klientų atsiliepimai</h2>
-                <p data-copy="services-15">Nuoširdūs įspūdžiai ir atsiliepimai po užsakytų fotosesijų ir filmavimų.</p>
+                <p data-copy="services-15">Tikri įspūdžiai ir atsiliepimai po užsakytų fotosesijų bei filmavimų.</p>
                 <p style="font-size: var(--fs-sm); color: var(--text-muted); margin-top: var(--sp-2);">
                     Atsiliepimus gali pateikti tik paslaugas užsakę klientai ar modeliai pagal asmeninį kvietimą el. paštu.
                 </p>
@@ -822,8 +825,8 @@
         <div id="service-booking" class="booking-card fade-in-up">
             <div class="form-title-group">
                 <span class="section-tag">Rezervacija</span>
-                <h2 data-copy="services-16">Užsakymo Forma</h2>
-                <p data-copy="services-17">Užpildykite žemiau esančią informaciją. Rezervacija galutinai patvirtinama atlikus 50% avanso mokėjimą.</p>
+                <h2 data-copy="services-16">Užsakymo forma</h2>
+                <p data-copy="services-17">Užpildykite žemiau esančią informaciją. Rezervacija galutinai patvirtinama gavus 50 % avanso mokėjimą.</p>
             </div>
 
             <!-- Success message -->
@@ -831,9 +834,9 @@
                 <div class="success-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 </div>
-                <h3>Užklausa Priimta!</h3>
-                <p data-copy="services-18">Nuoširdžiai ačiū už jūsų užsakymą. Netrukus susisieksime su jumis aptarti detalių.</p>
-                <a href="index.html" class="select-service-btn" style="display: inline-block; width: auto; padding: 15px 40px; text-decoration: none;">Grįžti į Pradžią</a>
+                <h3>Užklausa gauta</h3>
+                <p data-copy="services-18">Ačiū už užsakymą. Netrukus susisieksiu el. paštu arba jūsų nurodytu kontaktu aptarti detalių.</p>
+                <a href="index.html" class="select-service-btn" style="display: inline-block; width: auto; padding: 15px 40px; text-decoration: none;">Grįžti į pradžią</a>
             </div>
 
             <!-- Booking Form -->
@@ -989,7 +992,7 @@
                         <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" alt="DP.PORTFOLIO" class="logo-img"></span>
                         <span class="logo-sub">Portfolio</span>
                     </a>
-                    <p class="footer-tagline">Erdvė &middot; Šviesa &middot; Emocija — autorinė fotografija ir vaizdo įrašai.</p>
+                    <p class="footer-tagline">Asmeninė, automobilių ir renginių fotografija bei vaizdo įrašai &middot; Kaunas, Švenčionėliai, Lietuva.</p>
                     <a href="mailto:info@dominikphotofficial.lt" class="footer-email">info@dominikphotofficial.lt</a>
                 </div>
                 <div class="footer-nav-col">
@@ -1004,8 +1007,8 @@
                     <a href="about.html">Apie</a>
                     <a href="contacts.html">Kontaktai</a>
                     <a href="faq.html">DUK</a>
-                    <a href="privacy-policy.html">Privatumo Politika</a>
-                    <a href="terms-of-service.html">Paslaugų Sąlygos</a>
+                    <a href="privacy-policy.html">Privatumo politika</a>
+                    <a href="terms-of-service.html">Paslaugų sąlygos</a>
                 </div>
             </div>
             <div class="footer-min-bottom">
