@@ -343,7 +343,8 @@ onDocumentParsed(() => {
     }
 
     // Lightbox Photo Viewer: FLIP open/close, directional crossfade+slide, swipe inertia & cursor UI fade
-    const galleryImages = document.querySelectorAll(".gallery-item img");
+    const albumGalleryImages = document.querySelectorAll(".gallery-item img");
+    const galleryImages = albumGalleryImages.length > 0 ? albumGalleryImages : document.querySelectorAll(".dp-carousel-slide img");
     const lightbox = document.getElementById("lightbox");
 
     if (galleryImages.length > 0 && lightbox) {
@@ -509,10 +510,12 @@ onDocumentParsed(() => {
             const token = ++animToken;
             clearTimeout(uiIdleTimer);
             const thumb = galleryImages[currentIndex];
+            const thumbSlide = thumb ? thumb.closest(".dp-carousel-slide") : null;
             const thumbRect = thumb ? thumb.getBoundingClientRect() : null;
             const currentRect = lightboxImg.getBoundingClientRect();
             const thumbVisible = Boolean(
                 thumbRect &&
+                (!thumbSlide || thumbSlide.classList.contains("is-active")) &&
                 thumbRect.width > 0 &&
                 thumbRect.bottom > -80 &&
                 thumbRect.top < window.innerHeight + 80
@@ -654,7 +657,7 @@ onDocumentParsed(() => {
     // Soft Fade-In for Lazy-Loaded Portfolio & Album Images
     const lazyImages = document.querySelectorAll("img[loading='lazy']");
     lazyImages.forEach(img => {
-        if (img.classList.contains("hero-slide")) return;
+        if (img.classList.contains("hero-slide") || img.closest(".dp-carousel")) return;
         if (!img.hasAttribute("decoding")) img.setAttribute("decoding", "async");
         if (img.complete && img.naturalWidth > 0) {
             img.classList.add("img-loaded");
@@ -697,99 +700,200 @@ onDocumentParsed(() => {
         });
     }
 
-    // Reusable Swipeable & Arrow Photo Carousels (TFP & Mano darbai)
+    // Single-Stage Auto-Changing Photo Carousels with One-Line Thumbnail Strip (TFP & Mano darbai)
     document.querySelectorAll(".dp-carousel").forEach(carousel => {
-        const track = carousel.querySelector(".dp-carousel-track");
+        const viewport = carousel.querySelector(".dp-carousel-viewport");
         const slides = Array.from(carousel.querySelectorAll(".dp-carousel-slide"));
         const prevBtn = carousel.querySelector(".dp-carousel-prev");
         const nextBtn = carousel.querySelector(".dp-carousel-next");
-        const dotsWrap = carousel.querySelector(".dp-carousel-dots");
-        if (!track || slides.length === 0) return;
+        const footer = carousel.querySelector(".dp-carousel-footer");
+        if (!viewport || slides.length === 0) return;
 
+        const AUTO_INTERVAL_MS = 4500;
         let activeIndex = 0;
-        let scrollRaf = null;
+        let autoTimer = null;
+        let isHovered = false;
+        let isFocused = false;
+        let isInView = true;
+        let pausedUntil = 0;
 
-        const scrollBehavior = prefersReducedMotion ? "auto" : "smooth";
+        // Ensure counter & hairline progress indicator inside stage
+        let counterEl = viewport.querySelector(".dp-carousel-counter");
+        if (!counterEl) {
+            counterEl = document.createElement("div");
+            counterEl.className = "dp-carousel-counter";
+            counterEl.setAttribute("aria-live", "polite");
+            viewport.appendChild(counterEl);
+        }
 
-        const getClosestIndex = () => {
-            const trackRect = track.getBoundingClientRect();
-            let closest = 0;
-            let minDiff = Infinity;
+        let progressFill = viewport.querySelector(".dp-carousel-progress-fill");
+        if (!progressFill) {
+            const progressWrap = document.createElement("div");
+            progressWrap.className = "dp-carousel-progress";
+            progressWrap.setAttribute("aria-hidden", "true");
+            progressFill = document.createElement("div");
+            progressFill.className = "dp-carousel-progress-fill";
+            progressWrap.appendChild(progressFill);
+            viewport.appendChild(progressWrap);
+        }
+
+        // Build one-line thumbnail selector strip in footer
+        let thumbsWrap = footer ? footer.querySelector(".dp-carousel-thumbs") : null;
+        if (footer && !thumbsWrap) {
+            thumbsWrap = document.createElement("div");
+            thumbsWrap.className = "dp-carousel-thumbs";
+            thumbsWrap.setAttribute("role", "tablist");
+            thumbsWrap.setAttribute("aria-label", carousel.getAttribute("aria-label") || "Nuotraukų pasirinkimas");
+            footer.prepend(thumbsWrap);
+        }
+
+        const padTwo = (n) => String(n).padStart(2, "0");
+
+        const thumbs = [];
+        if (thumbsWrap) {
+            thumbsWrap.innerHTML = "";
             slides.forEach((slide, idx) => {
-                const diff = Math.abs(slide.getBoundingClientRect().left - trackRect.left);
-                if (diff < minDiff) {
-                    minDiff = diff;
-                    closest = idx;
+                const srcImg = slide.querySelector("img");
+                const thumbBtn = document.createElement("button");
+                thumbBtn.type = "button";
+                thumbBtn.className = "dp-carousel-thumb" + (idx === 0 ? " active" : "");
+                thumbBtn.setAttribute("role", "tab");
+                thumbBtn.setAttribute("aria-label", `Rodyti nuotrauką ${idx + 1} iš ${slides.length}`);
+                thumbBtn.setAttribute("aria-selected", idx === 0 ? "true" : "false");
+
+                if (srcImg) {
+                    const thumbImg = document.createElement("img");
+                    thumbImg.src = srcImg.currentSrc || srcImg.getAttribute("src") || "";
+                    thumbImg.alt = srcImg.getAttribute("alt") || `Nuotrauka ${idx + 1}`;
+                    thumbImg.decoding = "async";
+                    if (srcImg.style.objectPosition) {
+                        thumbImg.style.objectPosition = srcImg.style.objectPosition;
+                    }
+                    thumbBtn.appendChild(thumbImg);
                 }
+
+                thumbBtn.addEventListener("click", () => {
+                    pausedUntil = Date.now() + 6500;
+                    goToSlide(idx);
+                });
+                thumbsWrap.appendChild(thumbBtn);
+                thumbs.push(thumbBtn);
             });
-            return closest;
-        };
+        }
 
         const syncControls = () => {
-            const hasOverflow = track.scrollWidth > track.clientWidth + 4;
-            if (prevBtn) prevBtn.hidden = !hasOverflow;
-            if (nextBtn) nextBtn.hidden = !hasOverflow;
-            if (dotsWrap) {
-                dotsWrap.hidden = !hasOverflow;
-                dotsWrap.querySelectorAll(".dp-carousel-dot").forEach((dot, idx) => {
-                    const isActive = idx === activeIndex;
-                    dot.classList.toggle("active", isActive);
-                    dot.setAttribute("aria-selected", isActive ? "true" : "false");
-                });
+            const multi = slides.length > 1;
+            if (prevBtn) prevBtn.hidden = !multi;
+            if (nextBtn) nextBtn.hidden = !multi;
+            if (thumbsWrap) thumbsWrap.hidden = !multi;
+            if (counterEl) {
+                counterEl.textContent = `${padTwo(activeIndex + 1)} / ${padTwo(slides.length)}`;
             }
+            if (progressFill) {
+                progressFill.style.width = `${((activeIndex + 1) / slides.length) * 100}%`;
+            }
+
+            slides.forEach((slide, idx) => {
+                const isActive = idx === activeIndex;
+                slide.classList.toggle("is-active", isActive);
+                slide.setAttribute("aria-hidden", isActive ? "false" : "true");
+            });
+
+            thumbs.forEach((thumb, idx) => {
+                const isActive = idx === activeIndex;
+                thumb.classList.toggle("active", isActive);
+                thumb.setAttribute("aria-selected", isActive ? "true" : "false");
+            });
         };
 
         const goToSlide = (idx) => {
             const safeIdx = ((idx % slides.length) + slides.length) % slides.length;
-            const target = slides[safeIdx];
-            if (!target) return;
             activeIndex = safeIdx;
-            const targetLeft = Math.max(0, track.scrollLeft + (target.getBoundingClientRect().left - track.getBoundingClientRect().left));
-            track.scrollTo({ left: targetLeft, behavior: scrollBehavior });
             syncControls();
         };
 
-        if (dotsWrap) {
-            dotsWrap.innerHTML = "";
-            slides.forEach((_, idx) => {
-                const dot = document.createElement("button");
-                dot.type = "button";
-                dot.className = "dp-carousel-dot" + (idx === 0 ? " active" : "");
-                dot.setAttribute("aria-label", `Nuotrauka ${idx + 1}`);
-                dot.setAttribute("aria-selected", idx === 0 ? "true" : "false");
-                dot.addEventListener("click", () => goToSlide(idx));
-                dotsWrap.appendChild(dot);
-            });
-        }
-
         if (prevBtn) {
-            prevBtn.addEventListener("click", () => {
-                const atStart = track.scrollLeft <= 6;
-                goToSlide(atStart ? slides.length - 1 : Math.max(0, activeIndex - 1));
+            prevBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                pausedUntil = Date.now() + 6500;
+                goToSlide(activeIndex - 1);
             });
         }
 
         if (nextBtn) {
-            nextBtn.addEventListener("click", () => {
-                const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
-                goToSlide(atEnd ? 0 : Math.min(slides.length - 1, activeIndex + 1));
+            nextBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                pausedUntil = Date.now() + 6500;
+                goToSlide(activeIndex + 1);
             });
         }
 
-        track.addEventListener("scroll", () => {
-            if (scrollRaf) cancelAnimationFrame(scrollRaf);
-            scrollRaf = requestAnimationFrame(() => {
-                const nextIdx = getClosestIndex();
-                if (nextIdx !== activeIndex) {
-                    activeIndex = nextIdx;
-                    syncControls();
-                }
-            });
+        // Touch swipe support on showcase viewport
+        let touchStartX = 0;
+        let touchStartY = 0;
+        viewport.addEventListener("touchstart", (e) => {
+            if (e.touches.length !== 1) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            pausedUntil = Date.now() + 6500;
         }, { passive: true });
 
-        window.addEventListener("resize", syncControls);
-        requestAnimationFrame(syncControls);
-        setTimeout(syncControls, 180);
+        viewport.addEventListener("touchend", (e) => {
+            if (!e.changedTouches || e.changedTouches.length === 0) return;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+                pausedUntil = Date.now() + 6500;
+                goToSlide(dx < 0 ? activeIndex + 1 : activeIndex - 1);
+            }
+        }, { passive: true });
+
+        // Keyboard navigation when focused inside carousel
+        carousel.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowLeft") {
+                e.preventDefault();
+                pausedUntil = Date.now() + 6500;
+                goToSlide(activeIndex - 1);
+            } else if (e.key === "ArrowRight") {
+                e.preventDefault();
+                pausedUntil = Date.now() + 6500;
+                goToSlide(activeIndex + 1);
+            }
+        });
+
+        carousel.addEventListener("pointerenter", () => { isHovered = true; });
+        carousel.addEventListener("pointerleave", () => { isHovered = false; });
+        carousel.addEventListener("focusin", () => { isFocused = true; });
+        carousel.addEventListener("focusout", () => {
+            setTimeout(() => {
+                isFocused = carousel.contains(document.activeElement);
+            }, 0);
+        });
+
+        if ("IntersectionObserver" in window) {
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    isInView = entry.isIntersecting;
+                });
+            }, { threshold: 0.2 });
+            io.observe(carousel);
+        }
+
+        if (!prefersReducedMotion && slides.length > 1) {
+            autoTimer = window.setInterval(() => {
+                if (!document.body.contains(carousel)) {
+                    window.clearInterval(autoTimer);
+                    return;
+                }
+                const lightboxActive = lightbox && lightbox.classList.contains("active");
+                if (document.hidden || !isInView || isHovered || isFocused || lightboxActive || Date.now() < pausedUntil) {
+                    return;
+                }
+                goToSlide(activeIndex + 1);
+            }, AUTO_INTERVAL_MS);
+        }
+
+        goToSlide(0);
     });
 
 });

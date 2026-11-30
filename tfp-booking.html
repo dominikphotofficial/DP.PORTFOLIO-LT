@@ -566,34 +566,34 @@
                     <div class="dp-carousel dp-carousel--portrait dp-carousel--compact" data-carousel="tfp-booking" aria-label="TFP vizualinio įkvėpimo karuselė">
                         <div class="dp-carousel-viewport">
                             <div class="dp-carousel-track" role="list">
-                                <figure class="dp-carousel-slide" role="listitem">
+                                <figure class="dp-carousel-slide is-active" role="listitem">
                                     <picture>
                                         <source srcset="assets/tfp-01.webp" type="image/webp">
-                                        <img src="assets/tfp-01.jpg" width="670" height="800" loading="lazy" decoding="async" alt="TFP portretinė fotosesija auksinių laukų šviesoje" style="object-position: center 22%;">
+                                        <img src="assets/tfp-01.jpg" width="670" height="800" loading="eager" decoding="async" alt="TFP portretinė fotosesija auksinių laukų šviesoje" style="object-position: center 22%;">
                                     </picture>
                                 </figure>
                                 <figure class="dp-carousel-slide" role="listitem">
                                     <picture>
                                         <source srcset="assets/tfp-02.webp" type="image/webp">
-                                        <img src="assets/tfp-02.jpg" width="600" height="800" loading="lazy" decoding="async" alt="Natūralus TFP moters portretas gamtos apsuptyje" style="object-position: center 20%;">
+                                        <img src="assets/tfp-02.jpg" width="600" height="800" loading="eager" decoding="async" alt="Natūralus TFP moters portretas gamtos apsuptyje" style="object-position: center 20%;">
                                     </picture>
                                 </figure>
                                 <figure class="dp-carousel-slide" role="listitem">
                                     <picture>
                                         <source srcset="assets/tfp-03.webp" type="image/webp">
-                                        <img src="assets/tfp-03.jpg" width="600" height="800" loading="lazy" decoding="async" alt="TFP fotosesija automobilyje prie Audi vairo" style="object-position: center center;">
+                                        <img src="assets/tfp-03.jpg" width="600" height="800" loading="eager" decoding="async" alt="TFP fotosesija automobilyje prie Audi vairo" style="object-position: center center;">
                                     </picture>
                                 </figure>
                                 <figure class="dp-carousel-slide" role="listitem">
                                     <picture>
                                         <source srcset="assets/tfp-04.webp" type="image/webp">
-                                        <img src="assets/tfp-04.jpg" width="600" height="800" loading="lazy" decoding="async" alt="TFP fotosesija su sidabriniu Audi automobiliu gamtoje" style="object-position: center 22%;">
+                                        <img src="assets/tfp-04.jpg" width="600" height="800" loading="eager" decoding="async" alt="TFP fotosesija su sidabriniu Audi automobiliu gamtoje" style="object-position: center 22%;">
                                     </picture>
                                 </figure>
                                 <figure class="dp-carousel-slide" role="listitem">
                                     <picture>
                                         <source srcset="assets/tfp-05.webp" type="image/webp">
-                                        <img src="assets/tfp-05.jpg" width="533" height="800" loading="lazy" decoding="async" alt="Šiltas mamos ir vaiko TFP portretas prie spalvotos sienos" style="object-position: center 25%;">
+                                        <img src="assets/tfp-05.jpg" width="533" height="800" loading="eager" decoding="async" alt="Šiltas mamos ir vaiko TFP portretas prie spalvotos sienos" style="object-position: center 25%;">
                                     </picture>
                                 </figure>
                             </div>
@@ -605,7 +605,7 @@
                             </button>
                         </div>
                         <div class="dp-carousel-footer">
-                            <div class="dp-carousel-dots" role="tablist" aria-label="TFP įkvėpimo skaidrės"></div>
+                            <div class="dp-carousel-thumbs" role="tablist" aria-label="TFP įkvėpimo skaidrės"></div>
                         </div>
                     </div>
                 </div>
@@ -737,6 +737,7 @@
 
                         <label class="input-label" for="publication-consent">Ar leidžiate skelbti atrinktas nuotraukas fotografo portfolio ir socialiniuose tinkluose?</label>
                         <select class="form-control" id="publication-consent" required><option value="">Pasirinkite</option><option value="no">Ne, nuotraukos privačios</option><option value="yes">Taip, leidžiu</option></select>
+                        <div id="tfp-form-alert" class="form-inline-alert" role="alert" aria-live="polite"></div>
                         <button type="submit" disabled id="submit-btn" class="submit-tfp-btn">
                             <span>Siųsti Registraciją</span>
                         </button>
@@ -967,12 +968,26 @@
         const photoInput = document.getElementById('tfp-photos');
         const previewContainer = document.getElementById('photo-preview-container');
 
+        const tfpAlertEl = document.getElementById('tfp-form-alert');
+        function showTfpAlert(msg) {
+            if (!tfpAlertEl) return;
+            tfpAlertEl.textContent = msg;
+            tfpAlertEl.classList.add('is-visible');
+            tfpAlertEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        function clearTfpAlert() {
+            if (!tfpAlertEl) return;
+            tfpAlertEl.textContent = '';
+            tfpAlertEl.classList.remove('is-visible');
+        }
+
         photoInput.addEventListener('change', (e) => {
+            clearTfpAlert();
             const files = Array.from(e.target.files);
-            if(selectedFiles.length+files.length>10){alert('Galite pridėti iki 10 nuotraukų.');photoInput.value='';return;}
+            if(selectedFiles.length+files.length>10){showTfpAlert('Galite pridėti iki 10 nuotraukų.');photoInput.value='';return;}
             files.forEach(file => {
                 if (file.size > 10 * 1024 * 1024) {
-                    alert(`Failas ${file.name} viršija 10MB limitą.`);
+                    showTfpAlert(`Failas ${file.name} viršija 10 MB limitą.`);
                     return;
                 }
                 selectedFiles.push(file);
@@ -1033,6 +1048,7 @@
         // Form submission
         document.getElementById('tfp-firebase-form').addEventListener('submit', async (e) => {
             e.preventDefault();
+            clearTfpAlert();
             const submitBtn = document.getElementById('submit-btn');
             if(submitBtn.disabled)return;
             submitBtn.disabled = true;
@@ -1042,6 +1058,7 @@
                 const socialPlatform = document.getElementById('tfp-social-platform')?.value || 'Instagram';
                 const socialVal = (document.getElementById('tfp-social')?.value || '').trim();
                 if (!socialVal) {
+                    showTfpAlert('Įveskite savo socialinio tinklo slapyvardį arba profilio nuorodą.');
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = `<span>Siųsti Registraciją</span>`;
                     document.getElementById('tfp-social')?.focus();
@@ -1083,7 +1100,7 @@
                 };
 
                 // Retrying an unacknowledged write must not create another booking.
-                if (!requestData.date_time)throw Error('Pasirinkite fotosesijos datą.');
+                if (!requestData.date_time) throw Error('Pasirinkite fotosesijos datą.');
                 const signature=JSON.stringify([requestData,selectedFiles.map(f=>[f.name,f.size,f.lastModified])]);
                 const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(signature));
                 const key='dp-tfp-'+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
@@ -1110,8 +1127,8 @@
             } catch (error) {
                 console.error("Submission error:", error);
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = `<span>Klaida. Bandyti dar kartą</span>`;
-                alert("Nepavyko pateikti registracijos: " + (error.message || error));
+                submitBtn.innerHTML = `<span>Bandyti dar kartą</span>`;
+                showTfpAlert("Nepavyko pateikti registracijos: " + (error.message || error));
             }
         });
 

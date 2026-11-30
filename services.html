@@ -726,22 +726,22 @@
             <div class="dp-carousel dp-carousel--works" data-carousel="works" aria-label="Mano darbų karuselė">
                 <div class="dp-carousel-viewport">
                     <div class="dp-carousel-track" role="list">
-                        <figure class="dp-carousel-slide" role="listitem">
+                        <figure class="dp-carousel-slide is-active" role="listitem">
                             <picture>
                                 <source srcset="assets/paslaugos-01.webp" type="image/webp">
-                                <img src="assets/paslaugos-01.jpg" width="533" height="800" loading="lazy" decoding="async" alt="Automobilių renginys – juodas kupė su ugnies liepsnomis iš duslintuvų">
+                                <img src="assets/paslaugos-01.jpg" width="533" height="800" loading="eager" decoding="async" alt="Automobilių renginys – juodas kupė su ugnies liepsnomis iš duslintuvų">
                             </picture>
                         </figure>
                         <figure class="dp-carousel-slide" role="listitem">
                             <picture>
                                 <source srcset="assets/paslaugos-02.webp" type="image/webp">
-                                <img src="assets/paslaugos-02.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="Asmeninė fotosesija žalioje pievoje auksinės valandos šviesoje">
+                                <img src="assets/paslaugos-02.jpg" width="1200" height="800" loading="eager" decoding="async" alt="Asmeninė fotosesija žalioje pievoje auksinės valandos šviesoje">
                             </picture>
                         </figure>
                         <figure class="dp-carousel-slide" role="listitem">
                             <picture>
                                 <source srcset="assets/paslaugos-03.webp" type="image/webp">
-                                <img src="assets/paslaugos-03.jpg" width="1102" height="800" loading="lazy" decoding="async" alt="Žirgo ir raitelės šuolis per kliūtį Žeimenos žirgų stovykloje">
+                                <img src="assets/paslaugos-03.jpg" width="1102" height="800" loading="eager" decoding="async" alt="Žirgo ir raitelės šuolis per kliūtį Žeimenos žirgų stovykloje">
                             </picture>
                         </figure>
                     </div>
@@ -753,7 +753,7 @@
                     </button>
                 </div>
                 <div class="dp-carousel-footer">
-                    <div class="dp-carousel-dots" role="tablist" aria-label="Mano darbų skaidrės"></div>
+                    <div class="dp-carousel-thumbs" role="tablist" aria-label="Mano darbų skaidrės"></div>
                 </div>
             </div>
         </section>
@@ -972,6 +972,7 @@
 
                     <label class="input-label" for="publication-consent">Ar leidžiate skelbti atrinktas nuotraukas fotografo portfolio ir socialiniuose tinkluose?</label>
                         <select class="form-control" id="publication-consent" required><option value="">Pasirinkite</option><option value="no">Ne, nuotraukos privačios</option><option value="yes">Taip, leidžiu</option></select>
+                        <div id="srv-form-alert" class="form-inline-alert" role="alert" aria-live="polite"></div>
                         <button type="submit" id="srv-submit-btn" class="submit-service-btn">
                         <span>Pateikti Užsakymą</span>
                     </button>
@@ -1269,12 +1270,26 @@
             syncSocialPlaceholder();
         }
 
+        const srvAlertEl = document.getElementById('srv-form-alert');
+        function showSrvAlert(msg) {
+            if (!srvAlertEl) return;
+            srvAlertEl.textContent = msg;
+            srvAlertEl.classList.add('is-visible');
+            srvAlertEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        function clearSrvAlert() {
+            if (!srvAlertEl) return;
+            srvAlertEl.textContent = '';
+            srvAlertEl.classList.remove('is-visible');
+        }
+
         // Photo file attachments with preview and removal
         photoInput.addEventListener('change', (e) => {
+            clearSrvAlert();
             const files = Array.from(e.target.files);
             files.forEach(file => {
                 if (file.size > 10 * 1024 * 1024) {
-                    alert(`Failas ${file.name} viršija 10MB limitą.`);
+                    showSrvAlert(`Failas ${file.name} viršija 10 MB limitą.`);
                     return;
                 }
                 selectedFiles.push(file);
@@ -1300,23 +1315,27 @@
         // Form Submission
         document.getElementById('service-form').addEventListener('submit', async (e) => {
             e.preventDefault();
+            clearSrvAlert();
             const submitBtn = document.getElementById('srv-submit-btn');
             submitBtn.disabled = true;
             submitBtn.innerHTML = `<span>Siunčiama...</span>`;
 
             const srvTypeElem = document.getElementById('srv-type');
             if (!srvTypeElem.value) {
-                alert("Prašome pasirinkti paslaugos paketą!");
+                showSrvAlert("Prašome pasirinkti paslaugos paketą!");
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = `<span>Pateikti Užsakymą</span>`;
+                srvTypeElem.focus();
                 return;
             }
 
-            const srvDateVal = document.getElementById('srv-date').value;
+            const srvDateElem = document.getElementById('srv-date');
+            const srvDateVal = srvDateElem.value;
             if (!srvDateVal) {
-                alert("Prašome nurodyti pageidaujamą fotosesijos datą!");
+                showSrvAlert("Prašome nurodyti pageidaujamą fotosesijos datą!");
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = `<span>Pateikti Užsakymą</span>`;
+                srvDateElem.focus();
                 return;
             }
 
@@ -1331,7 +1350,10 @@
                         const url = storageRef.fullPath;
                         uploadedUrls.push(url);
                     } catch (fileErr) {
-                        alert("Nuotraukos įkelti nepavyko. Patikrinkite failą ir bandykite dar kartą."); submitBtn.disabled = false; submitBtn.textContent = "Pateikti užsakymą"; return;
+                        showSrvAlert("Nuotraukos įkelti nepavyko. Patikrinkite failą ir bandykite dar kartą.");
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = `<span>Pateikti Užsakymą</span>`;
+                        return;
                     }
                 }
             }
@@ -1390,8 +1412,8 @@
                 document.getElementById('service-booking').scrollIntoView({ behavior: 'smooth' });
             } catch (dbError) {
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = `<span>Klaida. Bandyti dar kartą</span>`;
-                alert("Nepavyko pateikti užklausos: " + (dbError.message || dbError));
+                submitBtn.innerHTML = `<span>Bandyti dar kartą</span>`;
+                showSrvAlert("Nepavyko pateikti užklausos: " + (dbError.message || dbError));
             }
         });
     </script>
