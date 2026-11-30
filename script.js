@@ -1136,3 +1136,19 @@ onDocumentParsed(() => {
         });
     });
 })();
+
+document.addEventListener('click', (event) => {
+    const trigger = event.target.closest('.film-play-trigger[data-embed-url]');
+    if (!trigger) return;
+    const wrap = trigger.closest('.film-video-wrap');
+    const embedUrl = trigger.getAttribute('data-embed-url');
+    if (!wrap || !embedUrl) return;
+    const iframe = document.createElement('iframe');
+    iframe.src = embedUrl;
+    iframe.title = trigger.getAttribute('data-embed-title') || 'Frozen Time: What If (2026)';
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    wrap.replaceChildren(iframe);
+});
+
