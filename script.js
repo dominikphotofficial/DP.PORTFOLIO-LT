@@ -1152,3 +1152,28 @@ document.addEventListener('click', (event) => {
     wrap.replaceChildren(iframe);
 });
 
+onDocumentParsed(() => {
+    const filterButtons = document.querySelectorAll('.works-filter-btn[data-works-filter]');
+    const categoryGroups = document.querySelectorAll('.works-category-group[data-works-cat]');
+    if (!filterButtons.length || !categoryGroups.length) return;
+
+    const applyWorksFilter = (category) => {
+        filterButtons.forEach((btn) => {
+            const isActive = btn.getAttribute('data-works-filter') === category;
+            btn.classList.toggle('active', isActive);
+            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+        categoryGroups.forEach((group) => {
+            const show = category === 'all' || group.getAttribute('data-works-cat') === category;
+            group.hidden = !show;
+        });
+    };
+
+    filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            applyWorksFilter(btn.getAttribute('data-works-filter') || 'all');
+        });
+    });
+});
+
+
