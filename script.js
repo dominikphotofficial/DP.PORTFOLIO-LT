@@ -618,46 +618,163 @@ onDocumentParsed(() => {
         }, { passive: true });
     }
 
-    // Hero Photo Slideshow (8s slide, 1.2s crossfade, 1 -> 1.06 zoom, next-image preloading)
+    // Hero Photo Slideshow (5s auto-advance, morphing transparent frame geometry, directional reveal, pause on hover)
+    const heroSection = document.querySelector(".hero");
     const heroSlides = document.querySelectorAll(".hero-slide");
     const progressLines = document.querySelectorAll(".hero-progress-line");
+    const heroCaptionEl = document.getElementById("hero-slide-caption");
+    const heroCounterEl = document.getElementById("hero-slide-counter");
+    const heroPrevBtn = document.querySelector(".hero-prev");
+    const heroNextBtn = document.querySelector(".hero-next");
+    const heroStageEl = document.querySelector(".hero-stage");
+    const heroFrameCanvas = document.querySelector(".hero-frame-canvas");
+    const heroViewportEl = document.querySelector(".hero-slideshow-viewport");
+
     if (heroSlides.length > 1) {
         let heroIdx = 0;
         let heroTimer = null;
 
+        const getSlideImg = (slide) => (slide && slide.tagName === "IMG" ? slide : slide?.querySelector("img"));
+
+        const syncHeroStageGeometry = (slide, activeIndex) => {
+            if (!heroSection || !heroViewportEl || !slide) return;
+            const imgEl = getSlideImg(slide);
+            const natW = Number(imgEl?.getAttribute("width")) || imgEl?.naturalWidth || 1200;
+            const natH = Number(imgEl?.getAttribute("height")) || imgEl?.naturalHeight || 800;
+            const ratio = natW / natH;
+            const isPortrait = ratio < 1;
+
+            heroSection.setAttribute("data-layout", isPortrait ? "portrait" : "landscape");
+            heroSection.style.setProperty("--hero-progress", String((activeIndex + 1) / heroSlides.length));
+
+            if (window.innerWidth < 960 || !heroFrameCanvas) {
+                heroViewportEl.style.width = "";
+                heroViewportEl.style.height = "";
+                return;
+            }
+
+            const canvasRect = heroFrameCanvas.getBoundingClientRect();
+            const availW = Math.max(260, Math.floor(canvasRect.width) - 8);
+            const availH = Math.max(300, Math.floor(canvasRect.height) - 8);
+
+            let targetW = availW;
+            let targetH = Math.round(targetW / ratio);
+            if (targetH > availH) {
+                targetH = availH;
+                targetW = Math.round(targetH * ratio);
+            }
+
+            heroViewportEl.style.width = `${targetW}px`;
+            heroViewportEl.style.height = `${targetH}px`;
+        };
+
         const preloadHeroSlide = (idx) => {
             const slide = heroSlides[idx % heroSlides.length];
-            if (!slide) return;
+            const imgEl = getSlideImg(slide);
+            if (!imgEl) return;
+            const src = imgEl.currentSrc || imgEl.getAttribute("src");
+            if (!src) return;
             const pre = new Image();
-            pre.src = slide.src;
+            pre.src = src;
             if (typeof pre.decode === "function") pre.decode().catch(() => {});
         };
 
-        const setHeroSlide = (nextIdx) => {
+        const restartActiveLineAnim = (nextIdx) => {
+            progressLines.forEach((line, i) => {
+                line.classList.remove("active");
+                if (i === (nextIdx % progressLines.length)) {
+                    void line.offsetWidth;
+                    line.classList.add("active");
+                }
+            });
+        };
+
+        const animateMetaSwap = (el, newText) => {
+            if (!el) return;
+            el.classList.remove("is-swapping");
+            el.textContent = newText;
+            void el.offsetWidth;
+            el.classList.add("is-swapping");
+        };
+
+        const setHeroSlide = (rawIdx) => {
+            const nextIdx = (rawIdx + heroSlides.length) % heroSlides.length;
             if (nextIdx === heroIdx) return;
             const prevIdx = heroIdx;
-            heroSlides.forEach(s => s.classList.remove("was-active"));
+            heroSlides.forEach(s => s.classList.remove("was-active", "is-entering"));
             heroSlides[prevIdx].classList.remove("active");
             heroSlides[prevIdx].classList.add("was-active");
-            heroSlides[nextIdx].classList.add("active");
-            progressLines.forEach((line, i) => line.classList.toggle("active", i === (nextIdx % progressLines.length)));
+
             heroIdx = nextIdx;
+            syncHeroStageGeometry(heroSlides[nextIdx], nextIdx);
+
+            const nextSlide = heroSlides[nextIdx];
+            nextSlide.classList.add("active", "is-entering");
+            restartActiveLineAnim(nextIdx);
+
+            animateMetaSwap(heroCounterEl, `${String(nextIdx + 1).padStart(2, "0")} / ${String(heroSlides.length).padStart(2, "0")}`);
+            animateMetaSwap(heroCaptionEl, nextSlide.getAttribute("data-caption") || "");
+
             preloadHeroSlide(nextIdx + 1);
         };
 
-        preloadHeroSlide(1);
-
-        if (!prefersReducedMotion) {
+        const startHeroTimer = () => {
+            if (heroStageEl) heroStageEl.classList.remove("is-paused");
+            if (prefersReducedMotion) return;
+            if (heroTimer) clearInterval(heroTimer);
             heroTimer = setInterval(() => {
-                setHeroSlide((heroIdx + 1) % heroSlides.length);
-            }, 8000);
+                setHeroSlide(heroIdx + 1);
+            }, 5000);
+        };
+
+        const stopHeroTimer = () => {
+            if (heroStageEl) heroStageEl.classList.add("is-paused");
+            if (heroTimer) {
+                clearInterval(heroTimer);
+                heroTimer = null;
+            }
+        };
+
+        progressLines.forEach((btn, idx) => {
+            btn.addEventListener("click", () => {
+                setHeroSlide(idx);
+                startHeroTimer();
+            });
+        });
+        if (heroPrevBtn) {
+            heroPrevBtn.addEventListener("click", () => {
+                setHeroSlide(heroIdx - 1);
+                startHeroTimer();
+            });
         }
+        if (heroNextBtn) {
+            heroNextBtn.addEventListener("click", () => {
+                setHeroSlide(heroIdx + 1);
+                startHeroTimer();
+            });
+        }
+        if (heroStageEl) {
+            heroStageEl.addEventListener("mouseenter", stopHeroTimer);
+            heroStageEl.addEventListener("mouseleave", startHeroTimer);
+        }
+
+        let heroResizeRaf = null;
+        window.addEventListener("resize", () => {
+            if (heroResizeRaf) cancelAnimationFrame(heroResizeRaf);
+            heroResizeRaf = requestAnimationFrame(() => {
+                syncHeroStageGeometry(heroSlides[heroIdx], heroIdx);
+            });
+        }, { passive: true });
+
+        syncHeroStageGeometry(heroSlides[0], 0);
+        preloadHeroSlide(1);
+        startHeroTimer();
     }
 
     // Soft Fade-In for Lazy-Loaded Portfolio & Album Images
     const lazyImages = document.querySelectorAll("img[loading='lazy']");
     lazyImages.forEach(img => {
-        if (img.classList.contains("hero-slide") || img.closest(".dp-carousel")) return;
+        if (img.classList.contains("hero-slide") || img.closest(".hero-slide") || img.closest(".dp-carousel")) return;
         if (!img.hasAttribute("decoding")) img.setAttribute("decoding", "async");
         if (img.complete && img.naturalWidth > 0) {
             img.classList.add("img-loaded");

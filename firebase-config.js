@@ -3,15 +3,14 @@ import { getFirestore } from "https://www.gstatic.com/firebasejs/10.11.1/firebas
 import { getAuth, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-auth.js";
 import { getStorage } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-storage.js";
 
-const isCustomDomain = typeof window !== 'undefined' && 
-    window.location.hostname && 
-    window.location.hostname.includes('dominikphotofficial.lt');
+export const AUTH_ROOT_DOMAIN = 'dominikphotofficial.lt';
+export const ADMIN_PANEL_ORIGIN = 'https://portfolio.dominikphotofficial.lt';
 
 export const firebaseConfig = {
     projectId: "tfp-form",
     appId: "1:542082314917:web:34889b7aa21c7eaed0d34c",
     apiKey: "AIzaSyBxhDy4I4HZnqOAvwWE3JyjYsuy_Tg86xE",
-    authDomain: "dominikphotofficial.lt",
+    authDomain: AUTH_ROOT_DOMAIN,
     firestoreDatabaseId: "ai-studio-dpportfoliolt-0d398e5b-e665-43c2-8ab2-94507a3cbbce",
     storageBucket: "tfp-form.firebasestorage.app",
     messagingSenderId: "542082314917",
@@ -23,11 +22,11 @@ export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const storage = getStorage(app);
 
-// 👤 Standard Google Auth Provider (Client-facing: ONLY profile and email, no Google Drive/Sheets scopes!)
+// Google Auth (strictly profile/email scopes; authDomain = dominikphotofficial.lt)
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-// 📗 Dedicated Google Sheets & Drive Provider (Used EXCLUSIVELY inside Admin Panel on demand)
+// Dedicated Google Sheets & Drive Provider (Admin Panel only)
 export const googleSheetsProvider = new GoogleAuthProvider();
 export const WORKSPACE_SCOPES = [
     'https://www.googleapis.com/auth/drive',
@@ -40,32 +39,29 @@ WORKSPACE_SCOPES.forEach(scope => {
     googleSheetsProvider.addScope(scope);
 });
 
-// 🩺 Diagnostic logging & strict custom domain verification
+export const AUTH_HANDLER_URL = `https://${AUTH_ROOT_DOMAIN}/__/auth/handler`;
+export const AUTH_ACTION_URL = `https://${AUTH_ROOT_DOMAIN}/__/auth/action`;
+
 if (typeof window !== 'undefined') {
     window.firebaseAuthInstance = auth;
     window.__FIREBASE_INITIALIZED_CONFIG__ = {
         projectId: firebaseConfig.projectId,
         authDomain: firebaseConfig.authDomain,
         oAuthClientId: firebaseConfig.oAuthClientId,
-        authHandler: `https://${firebaseConfig.authDomain}/__/auth/handler`,
+        authHandler: AUTH_HANDLER_URL,
         timestamp: new Date().toISOString()
     };
-    if (firebaseConfig.authDomain !== 'dominikphotofficial.lt') {
-        console.warn(`%c[Firebase Auth Warning] authDomain is currently '${firebaseConfig.authDomain}' instead of intended 'dominikphotofficial.lt'.`, 'color: #D32F2F; font-weight: bold;');
-    } else {
-        console.info('%c[Firebase Auth Config Injected Successfully: dominikphotofficial.lt]', 'color: #113939; font-weight: bold;', window.__FIREBASE_INITIALIZED_CONFIG__);
-    }
 }
 
 export function getAuthActionSettings(continuePath = '/admin.html') {
-    const isCustom = typeof window !== 'undefined' && 
-        window.location.hostname && 
-        window.location.hostname.includes('dominikphotofficial.lt');
-    const origin = isCustom ? 'https://portfolio.dominikphotofficial.lt' : (typeof window !== 'undefined' && window.location.origin ? window.location.origin : 'https://portfolio.dominikphotofficial.lt');
+    const isCustom = typeof window !== 'undefined' &&
+        window.location.hostname &&
+        window.location.hostname.includes(AUTH_ROOT_DOMAIN);
+    const origin = isCustom
+        ? ADMIN_PANEL_ORIGIN
+        : (typeof window !== 'undefined' && window.location.origin ? window.location.origin : ADMIN_PANEL_ORIGIN);
     return {
         url: `${origin}${continuePath}`,
         handleCodeInApp: true
     };
 }
-
-export const AUTH_ACTION_URL = 'https://dominikphotofficial.lt/__/auth/action';

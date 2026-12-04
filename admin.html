@@ -2434,7 +2434,7 @@
         import { collection, query, orderBy, onSnapshot, doc, getDoc, getDocs, where, updateDoc, deleteDoc, addDoc, setDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
         import { signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, onAuthStateChanged, sendPasswordResetEmail, GoogleAuthProvider, updatePassword, updateEmail, verifyBeforeUpdateEmail, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-auth.js";
         import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-storage.js";
-        import { getDefaultContent, getGalleryHtml, getReceiptHtml, buildFinalHtml, htmlToPlainText, EMAIL_CONFIG, buildInvitationEmail, buildPasswordResetInstructionEmail, buildReviewInvitationEmail } from './email-templates.js';
+        import { getDefaultContent, getGalleryHtml, getReceiptHtml, buildFinalHtml, htmlToPlainText, EMAIL_CONFIG, buildInvitationEmail, buildPasswordResetInstructionEmail, buildReviewInvitationEmail, escapeEmailHtml } from './email-templates.js';
         import {
             authenticateGoogleSheets,
             getCachedToken,
@@ -5225,19 +5225,43 @@
                     type: isTfp ? 'tfp' : 'service',
                     galleryUrl: item.galleryUrl || '',
                     reviewUrl,
-                    token
+                    token,
+                    lang: safeLanguage
                 });
 
+                const reviewBoxCopy = safeLanguage === 'en' ? {
+                    title: 'Personal Review Link',
+                    btn: 'Leave a Review &rarr;',
+                    greeting: `Hello, ${clientName}!`,
+                    text: `Thank you for shooting with DP.PORTFOLIO (${sessionTag}).\n\nYour feedback helps future clients and collaborators. Click the button below to leave a short review — your session details are pre-filled:`
+                } : safeLanguage === 'ru' ? {
+                    title: 'Персональная ссылка для отзыва',
+                    btn: 'Оставить отзыв &rarr;',
+                    greeting: `Здравствуйте, ${clientName}!`,
+                    text: `Спасибо за съемку с DP.PORTFOLIO (${sessionTag}).\n\nВаш отзыв помогает другим клиентам и моделям. Нажмите на кнопку ниже — данные вашей съемки уже заполнены:`
+                } : {
+                    title: 'Asmeninė atsiliepimo nuoroda',
+                    btn: 'Palikti atsiliepimą &rarr;',
+                    greeting: `Sveiki, ${clientName}!`,
+                    text: `Dėkojame, kad pasirinkote DP.PORTFOLIO (${sessionTag}).\n\nJūsų nuomonė labai padeda kitiems klientams ir modeliams. Spustelėję mygtuką žemiau, galėsite lengvai palikti atsiliepimą — sesijos informacija bus užpildyta automatiškai:`
+                };
+
                 const boxHtml = `
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 20px 0; background-color: #FBF9F6; border: 1px solid #EAE6DF; border-left: 4px solid #113939; border-radius: 4px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 22px 0; background-color: #FAFAF8; border: 1px solid #E5E8E7; border-left: 3px solid #113939; border-radius: 2px;">
                         <tr>
-                            <td style="padding: 20px; text-align: center;">
-                                <div style="font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: #113939; font-weight: 700; margin-bottom: 10px;">
-                                    Asmeninė atsiliepimo nuoroda
+                            <td style="padding: 22px; text-align: center;">
+                                <div style="font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #113939; font-weight: 700; margin-bottom: 12px;">
+                                    ${reviewBoxCopy.title}
                                 </div>
-                                <a href="${reviewUrl}" target="_blank" style="display: inline-block; padding: 12px 26px; background-color: #113939; border-radius: 4px; font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: #FFFFFF; text-decoration: none;">
-                                    Palikti atsiliepimą &rarr;
-                                </a>
+                                <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin: 0 auto;">
+                                    <tr>
+                                        <td align="center" style="background-color: #113939; border-radius: 2px;">
+                                            <a href="${escapeEmailHtml(reviewUrl)}" target="_blank" style="display: inline-block; padding: 13px 28px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #FFFFFF; text-decoration: none;">
+                                                ${reviewBoxCopy.btn}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                </table>
                             </td>
                         </tr>
                     </table>
@@ -5248,13 +5272,13 @@
                     id: orderId,
                     email: clientEmail,
                     name: clientName,
-                    lang: item.language || 'lt',
+                    lang: safeLanguage,
                     newStatus: item.status || (isTfp ? 'Completed' : 'Completed'),
                     newDate: sessionDate,
                     newLoc: item.location || 'Kaunas',
                     subject: emailBuilt.subject,
-                    greeting: `Sveiki, ${clientName}!`,
-                    text: `Dėkojame, kad pasirinkote DP.PORTFOLIO (${sessionTag}).\n\nJūsų nuomonė labai padeda kitiems klientams ir modeliams. Spustelėję mygtuką žemiau, galėsite lengvai palikti atsiliepimą — sesijos informacija bus užpildyta automatiškai:`,
+                    greeting: reviewBoxCopy.greeting,
+                    text: reviewBoxCopy.text,
                     boxHtml,
                     galleryUrl: item.galleryUrl || '',
                     skipOrderUpdate: true
@@ -5481,14 +5505,26 @@
             btn.innerText = 'Įrašoma...';
             if (feedback) feedback.innerText = 'Dedama į mail kolekciją...';
 
-            const testHtml = `<div style="font-family: Arial, sans-serif; padding: 25px; background: #ffffff; color: #113939; border-top: 2px solid #113939;">
-                <h2 style="margin: 0 0 10px 0;">DP.PORTFOLIO &bull; Brevo SMTP Patikrinimas</h2>
-                <p><strong>Siuntėjas (Trigger):</strong> info@dominikphotofficial.lt<br>
-                <strong>Paskyros el. paštas (Auth):</strong> info@dominikphotofficial.lt<br>
-                <strong>Gavėjas:</strong> info@dominikphotofficial.lt</p>
-                <p style="color: #2E7D32; font-weight: bold;">Jei gavote šį laišką, „Trigger Email from Firestore“ per Brevo SMTP veikia nepriekaištingai!</p>
-                <p style="color: #777; font-size: 12px;">Išsiuntimo laikas: ${new Date().toLocaleString('lt-LT')}</p>
-            </div>`;
+            const testBoxHtml = `
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 20px 0; background-color: #FAFAF8; border: 1px solid #E5E8E7; border-left: 3px solid #113939; border-radius: 2px;">
+                    <tr>
+                        <td style="padding: 18px 20px; font-size: 13.5px; color: #1A1A1A; line-height: 1.7;">
+                            <div style="font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #113939; font-weight: 700; margin-bottom: 8px;">Brevo SMTP patikrinimas</div>
+                            <strong>Siuntėjas:</strong> info@dominikphotofficial.lt<br>
+                            <strong>Gavėjas:</strong> info@dominikphotofficial.lt<br>
+                            <strong>Išsiuntimo laikas:</strong> ${escapeEmailHtml(new Date().toLocaleString('lt-LT'))}
+                        </td>
+                    </tr>
+                </table>
+            `;
+            const testHtml = buildFinalHtml(
+                'Sistemos patikra atlikta',
+                '„Trigger Email from Firestore“ per Brevo SMTP veikia sklandžiai.',
+                testBoxHtml,
+                '',
+                '',
+                'lt'
+            );
 
             try {
                 const docRef = await addDoc(collection(db, "mail"), {
@@ -5498,7 +5534,7 @@
                     message: {
                         from: "DP.PORTFOLIO <info@dominikphotofficial.lt>",
                         replyTo: "info@dominikphotofficial.lt",
-                        subject: "DP.PORTFOLIO Brevo SMTP Trigger Email Patikrinimas",
+                        subject: "DP.PORTFOLIO | Brevo SMTP patikrinimas",
                         text: htmlToPlainText(testHtml),
                         html: testHtml
                     },
@@ -5525,8 +5561,9 @@
             const greeting = document.getElementById('modal-greeting').value;
             const text = document.getElementById('modal-text').value;
             const galleryUrl = document.getElementById('modal-gallery-link')?.value?.trim();
-            const galleryHtml = galleryUrl ? getGalleryHtml(pendingEmailData.lang || 'lt', galleryUrl) : '';
-            const finalHtml = buildFinalHtml(greeting, text, pendingEmailData.boxHtml, galleryHtml, '');
+            const lang = pendingEmailData.lang || 'lt';
+            const galleryHtml = galleryUrl ? getGalleryHtml(lang, galleryUrl) : '';
+            const finalHtml = buildFinalHtml(greeting, text, pendingEmailData.boxHtml, galleryHtml, '', lang);
             const previewEl = document.getElementById('modal-live-preview');
             if (previewEl) {
                 previewEl.innerHTML = finalHtml;
@@ -5701,7 +5738,7 @@
                 }
 
                 btn.innerText = 'Siunčiama...';
-                const finalHtml = buildFinalHtml(greeting, text, pendingEmailData.boxHtml, galleryHtml, receiptHtml);
+                const finalHtml = buildFinalHtml(greeting, text, pendingEmailData.boxHtml, galleryHtml, receiptHtml, pendingEmailData.lang || 'lt');
 
                 let updatePayload = {};
                 if (pendingEmailData.collection === 'tfp_requests') {
@@ -6434,54 +6471,18 @@
             }
 
             try {
-                const roleLabels = {
-                    superadmin: 'Super Administratorius',
-                    manager: 'Vadybininkas / Asistentas',
-                    photographer: 'Fotografas / Partneris',
-                    accountant: 'Buhalteris'
-                };
-                const roleName = roleLabels[role] || role;
                 const loginUrl = window.location.origin + window.location.pathname;
-                const inviteHtml = `
-                    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 25px; border: 1px solid #111111; border-radius: 4px; background: #ffffff; color: #111111;">
-                        <div style="text-align: center; border-bottom: 2px solid #111111; padding-bottom: 15px; margin-bottom: 20px;">
-                            <h2 style="color: #111111; margin: 0; text-transform: uppercase; letter-spacing: 2px;">DP.PORTFOLIO</h2>
-                            <p style="color: #555555; font-size: 13px; margin: 5px 0 0 0;">Dominik Šuškevič Fotografija &amp; Vaizdo įrašai</p>
-                        </div>
-                        <div style="line-height: 1.6; font-size: 14px;">
-                            <p>Sveiki, <strong>${name}</strong>,</p>
-                            <p>Administratorius suteikė Jums prieigą prie <strong>DP.PORTFOLIO</strong> vidinio valdymo skydo su role: <strong>${roleName}</strong>.</p>
-                            <p>Jūsų autorizuotas el. pašto adresas: <strong>${email}</strong>.</p>
-                            
-                            <div style="background: #f9f9f9; padding: 16px 18px; border: 1px solid #333333; margin: 20px 0;">
-                                <strong style="text-transform: uppercase; font-size: 13px; letter-spacing: 0.5px;">Instrukcija: kaip susikurti slaptažodį ir prisijungti:</strong>
-                                <ol style="margin: 10px 0 0 0; padding-left: 20px; line-height: 1.8;">
-                                    <li>Atidarykite valdymo skydo nuorodą: <a href="${loginUrl}" style="color: #000000; font-weight: bold; text-decoration: underline;">${loginUrl}</a></li>
-                                    <li>Prisijungimo lange spustelėkite mygtuką <strong>„Pamiršote ar neturite slaptažodžio? Siųsti nustatymo nuorodą“</strong>.</li>
-                                    <li>Įveskite savo el. paštą <code>${email}</code> ir paspauskite „Siųsti“.</li>
-                                    <li>Gausite saugią nuorodą, per kurią susikursite savo asmeninį slaptažodį.</li>
-                                </ol>
-                            </div>
-
-                            <div style="text-align: center; margin: 25px 0;">
-                                <a href="${loginUrl}" style="display: inline-block; background: #000000; color: #ffffff; padding: 12px 28px; text-decoration: none; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">Atidaryti DP.PORTFOLIO Valdymo Skydą</a>
-                            </div>
-                        </div>
-                        <div style="border-top: 1px solid #333333; margin-top: 25px; padding-top: 15px; font-size: 11px; color: #666666; text-align: center;">
-                            Šis laiškas išsiųstas iš automatinės DP.PORTFOLIO sistemos (info@dominikphotofficial.lt). Į šį laišką neatsakykite (NO-REPLY). Visi klausimai – info@dominikphotofficial.lt.
-                        </div>
-                    </div>
-                `;
+                const inviteBuilt = buildInvitationEmail({ name, email, role, loginUrl });
 
                 // Siunčiame per info@ paštą kaip NO-REPLY (be replyTo)
                 await addDoc(collection(db, "mail"), {
                     to: email,
-                    from: "info@dominikphotofficial.lt",
+                    from: EMAIL_CONFIG.system.email,
                     message: {
-                        from: "DP.PORTFOLIO Sistemos Prieiga <info@dominikphotofficial.lt>",
-                        subject: "Kvietimas prisijungti prie DP.PORTFOLIO valdymo sistemos",
-                        text: htmlToPlainText(inviteHtml),
-                        html: inviteHtml
+                        from: EMAIL_CONFIG.system.from,
+                        subject: inviteBuilt.subject,
+                        text: inviteBuilt.text,
+                        html: inviteBuilt.html
                     },
                     createdAt: serverTimestamp()
                 });
@@ -6743,53 +6744,17 @@ Kaip prisijungti:
 
                 // 2. Siunčiame OFICIALŲ PAKVIETIMO LAIŠKĄ su aiškia instrukcija
                 try {
-                    const roleLabels = {
-                        superadmin: 'Super Administratorius',
-                        manager: 'Vadybininkas / Asistentas',
-                        photographer: 'Fotografas / Partneris',
-                        accountant: 'Buhalteris'
-                    };
-                    const roleName = roleLabels[role] || role;
                     const loginUrl = window.location.origin + window.location.pathname;
-                    const inviteHtml = `
-                        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 25px; border: 1px solid #111111; border-radius: 4px; background: #ffffff; color: #111111;">
-                            <div style="text-align: center; border-bottom: 2px solid #111111; padding-bottom: 15px; margin-bottom: 20px;">
-                                <h2 style="color: #111111; margin: 0; text-transform: uppercase; letter-spacing: 2px;">DP.PORTFOLIO</h2>
-                                <p style="color: #555555; font-size: 13px; margin: 5px 0 0 0;">Dominik Šuškevič Fotografija &amp; Vaizdo įrašai</p>
-                            </div>
-                            <div style="line-height: 1.6; font-size: 14px;">
-                                <p>Sveiki, <strong>${name}</strong>,</p>
-                                <p>Jums suteikta prieiga prie <strong>DP.PORTFOLIO</strong> valdymo skydo kaip: <strong>${roleName}</strong>.</p>
-                                <p>Prisijungimo el. pašto adresas: <strong>${email}</strong>.</p>
-                                
-                                <div style="background: #f9f9f9; padding: 16px 18px; border: 1px solid #333333; margin: 20px 0;">
-                                    <strong style="text-transform: uppercase; font-size: 13px; letter-spacing: 0.5px;">Instrukcija: kaip susikurti slaptažodį ir pradėti darbą:</strong>
-                                    <ol style="margin: 10px 0 0 0; padding-left: 20px; line-height: 1.8;">
-                                        <li>Atidarykite valdymo skydo nuorodą: <a href="${loginUrl}" style="color: #000000; font-weight: bold; text-decoration: underline;">${loginUrl}</a></li>
-                                        <li>Prisijungimo lange spustelėkite mygtuką <strong>„Pamiršote ar neturite slaptažodžio? Siųsti nustatymo nuorodą“</strong>.</li>
-                                        <li>Įveskite savo el. paštą <code>${email}</code> ir paspauskite „Siųsti“.</li>
-                                        <li>Gausite patvirtinimo el. laišką, per kurį susikursite savo slaptažodį.</li>
-                                    </ol>
-                                </div>
-
-                                <div style="text-align: center; margin: 25px 0;">
-                                    <a href="${loginUrl}" style="display: inline-block; background: #000000; color: #ffffff; padding: 12px 28px; text-decoration: none; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;">Atidaryti Valdymo Skydą</a>
-                                </div>
-                            </div>
-                            <div style="border-top: 1px solid #333333; margin-top: 25px; padding-top: 15px; font-size: 11px; color: #666666; text-align: center;">
-                                Šis laiškas išsiųstas iš automatinės sistemos (info@dominikphotofficial.lt). Į šį laišką neatsakykite (NO-REPLY). Visi klausimai – info@dominikphotofficial.lt.
-                            </div>
-                        </div>
-                    `;
+                    const inviteBuilt = buildInvitationEmail({ name, email, role, loginUrl });
 
                     await addDoc(collection(db, "mail"), {
                         to: email,
-                        from: "info@dominikphotofficial.lt",
+                        from: EMAIL_CONFIG.system.email,
                         message: {
-                            from: "DP.PORTFOLIO Sistemos Prieiga <info@dominikphotofficial.lt>",
-                            subject: "Kvietimas prisijungti prie DP.PORTFOLIO valdymo sistemos",
-                            text: htmlToPlainText(inviteHtml),
-                            html: inviteHtml
+                            from: EMAIL_CONFIG.system.from,
+                            subject: inviteBuilt.subject,
+                            text: inviteBuilt.text,
+                            html: inviteBuilt.html
                         },
                         createdAt: serverTimestamp()
                     });
@@ -7714,10 +7679,15 @@ Visi apskaitos žurnalo įrašai pagrįsti banko pavedimais bei išrašytomis s�
                             newDate: activeDocCustomData.preferredDate || new Date().toISOString().split('T')[0],
                             newLoc: activeDocCustomData.location || 'Kaunas',
                             boxHtml: `
-                                <div style="background:#f9f9f9; padding:15px; border:1px solid #000; margin:15px 0;">
-                                    <strong>Prisegtas dokumentas:</strong> ${docName}<br>
-                                    <span style="font-size:12px; color:#555;">Dokumentas sugeneruotas A4 formatu ir automatiškai prisegtas prie šio laiško kaip PDF priedas.</span>
-                                </div>
+                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 20px 0; background-color: #FAFAF8; border: 1px solid #E5E8E7; border-left: 3px solid #113939; border-radius: 2px;">
+                                    <tr>
+                                        <td style="padding: 16px 20px; font-size: 13.5px; color: #1A1A1A; line-height: 1.6;">
+                                            <div style="font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #113939; font-weight: 700; margin-bottom: 6px;">Prisegtas dokumentas</div>
+                                            <strong>${escapeEmailHtml(docName)}</strong><br>
+                                            <span style="font-size: 12.5px; color: #607070;">Dokumentas paruoštas A4 formatu ir pridėtas prie šio el. laiško kaip PDF priedas.</span>
+                                        </td>
+                                    </tr>
+                                </table>
                             `
                         });
                     }
