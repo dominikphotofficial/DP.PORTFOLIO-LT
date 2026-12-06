@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-app.js";
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
-import { getAuth, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-auth.js";
 import { getStorage } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-storage.js";
 
 export const AUTH_ROOT_DOMAIN = 'dominikphotofficial.lt';
@@ -20,6 +20,8 @@ export const firebaseConfig = {
 export const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
+// Prisijungimas išlieka po perkrovimo ir uždarius skirtuką (IndexedDB/localStorage)
+export const authPersistenceReady = setPersistence(auth, browserLocalPersistence).catch((e) => console.warn('Auth persistence:', e));
 export const storage = getStorage(app);
 
 // Google Auth (strictly profile/email scopes; authDomain = dominikphotofficial.lt)

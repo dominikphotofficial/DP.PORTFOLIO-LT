@@ -13,6 +13,9 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script>
         (function() {
+            // Slėpti prisijungimo ir registracijos langus, kol Firebase atkuria sesiją (be „mirgėjimo“ po perkrovimo)
+            document.documentElement.classList.add('auth-booting');
+            setTimeout(function () { document.documentElement.classList.remove('auth-booting'); }, 10000);
             try {
                 if (localStorage.getItem('dp_admin_theme') === 'dark') {
                     document.documentElement.classList.add('admin-dark');
@@ -21,6 +24,121 @@
         })();
     </script>
     <style>
+        html.auth-booting #auth-section,
+        html.auth-booting #dashboard-section,
+        html.auth-booting #panel-register { display: none !important; }
+        #boot-splash {
+            display: none;
+            position: fixed;
+            inset: 0;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: var(--adm-bg, #f6f8f7);
+            color: var(--adm-text, #151c1b);
+            z-index: 9999;
+        }
+        html.auth-booting #boot-splash { display: flex; }
+        .boot-window {
+            width: 100%;
+            max-width: 400px;
+            background: var(--adm-surface, #ffffff);
+            border: 1px solid var(--adm-border-strong, #c2cecb);
+            border-radius: var(--radius, 2px);
+            padding: 28px 24px 24px;
+            box-shadow: var(--adm-shadow-lg, 0 12px 32px rgba(17, 57, 57, 0.14));
+            text-align: left;
+            animation: bootWindowIn 0.2s ease-out;
+        }
+        @keyframes bootWindowIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .boot-window-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .boot-window-brand {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: var(--adm-text, #151c1b);
+        }
+        .boot-window-host {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--adm-muted, #586664);
+            background: var(--adm-surface-alt, #eff3f2);
+            border: 1px solid var(--adm-border, #dce3e1);
+            padding: 2px 7px;
+            border-radius: var(--radius, 2px);
+            max-width: 190px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .boot-window-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        .boot-spinner {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid var(--adm-border, #dce3e1);
+            border-top-color: var(--adm-accent, #113939);
+            flex-shrink: 0;
+            animation: bootSpin 0.8s linear infinite;
+        }
+        html.admin-dark .boot-spinner {
+            border-top-color: var(--accent-light, #7cc0c0);
+        }
+        @keyframes bootSpin {
+            to { transform: rotate(360deg); }
+        }
+        .boot-window-title {
+            margin: 0 0 3px;
+            font-size: 0.96rem;
+            font-weight: 600;
+            color: var(--adm-text, #151c1b);
+            line-height: 1.3;
+        }
+        .boot-window-status {
+            margin: 0;
+            font-size: 0.8rem;
+            color: var(--adm-muted, #586664);
+            line-height: 1.4;
+        }
+        .boot-progress-track {
+            width: 100%;
+            height: 3px;
+            background: var(--adm-surface-alt, #eff3f2);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+        .boot-progress-fill {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: -40%;
+            width: 45%;
+            background: var(--adm-accent, #113939);
+            animation: bootProgressSlide 1.2s ease-in-out infinite;
+        }
+        html.admin-dark .boot-progress-fill {
+            background: var(--accent-light, #7cc0c0);
+        }
+        @keyframes bootProgressSlide {
+            0% { left: -45%; }
+            100% { left: 105%; }
+        }
         *, *::before, *::after { box-sizing: border-box; }
         html, body { overflow-x: clip; }
         :root {
@@ -126,14 +244,6 @@
             font-family: var(--font, 'Montserrat', sans-serif);
             transition: background-color 0.2s ease, color 0.2s ease;
         }
-        html.admin-dark #main-header {
-            background: var(--adm-surface);
-            border-bottom: 1px solid var(--adm-border);
-            color: var(--adm-text);
-        }
-        html.admin-dark #main-header .logo-sub,
-        html.admin-dark #main-header a { color: var(--adm-text); }
-        html.admin-dark .burger span { background: var(--adm-text); }
 
         /* Uniform Icon System */
         .adm-icon { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
@@ -731,7 +841,26 @@
         .auth-tabs { display: flex; background: var(--adm-surface-alt); padding: 4px; border-radius: var(--radius); margin-bottom: 18px; border: 1px solid var(--adm-border); }
         .auth-tab-btn { flex: 1; min-height: 40px; padding: 8px 12px; border: none; background: transparent; font-family: var(--font); font-size: 0.82rem; font-weight: 500; color: var(--adm-muted); cursor: pointer; border-radius: var(--radius); transition: background-color 0.15s ease, color 0.15s ease; }
         .auth-tab-btn.active { background: var(--adm-surface); color: var(--adm-text); font-weight: 600; }
-        #auth-section { max-width: 450px; width: calc(100% - 2 * var(--gutter, 20px)); margin: 40px auto; background: var(--adm-surface); padding: 28px 24px; border-radius: var(--radius); border: 1px solid var(--adm-border); text-align: center; }
+        #auth-section { max-width: 440px; width: calc(100% - 2 * var(--gutter, 20px)); margin: 48px auto; background: var(--adm-surface); padding: 32px 28px 24px; border-radius: var(--radius); border: 1px solid var(--adm-border); text-align: left; }
+        .auth-kicker { margin: 0 0 8px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; color: var(--adm-muted); }
+        .auth-title { margin: 0 0 24px; font-size: 1.6rem; font-weight: 500; letter-spacing: 0.01em; line-height: 1.2; }
+        .auth-lead { margin: 0 0 24px; font-size: 0.9rem; line-height: 1.6; color: var(--adm-muted); }
+        .auth-hint { margin: 0; font-size: 0.78rem; line-height: 1.5; color: var(--adm-muted); }
+        .auth-email-toggle { width: 100%; padding: 11px 14px; font-size: 0.88rem; }
+        #email-login-box { margin-top: 16px; }
+        .auth-links { margin: 28px 0 0; padding-top: 18px; border-top: 1px solid var(--adm-border); display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 0.76rem; color: var(--adm-muted); }
+        .auth-links a { color: var(--adm-muted); text-decoration: none; }
+        .auth-links a:hover { color: var(--adm-text); text-decoration: underline; text-underline-offset: 2px; }
+        .adm-topbar { background: var(--adm-surface); border-bottom: 1px solid var(--adm-border); }
+        .adm-topbar-inner { max-width: 1280px; margin: 0 auto; padding: 0 var(--gutter, 20px); min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .adm-brand { display: inline-flex; align-items: center; gap: 12px; min-width: 0; color: var(--adm-text); text-decoration: none; }
+        .adm-brand-logo { height: 26px; width: auto; display: block; }
+        .adm-brand-name { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; white-space: nowrap; }
+        .adm-brand-sep { width: 1px; height: 16px; background: var(--adm-border-strong); }
+        .adm-brand-sub { font-size: 0.8rem; color: var(--adm-muted); white-space: nowrap; }
+        .adm-topbar-right { display: flex; align-items: center; gap: 12px; }
+        #logout-btn-inner { display: none !important; }
+        @media (max-width: 560px) { .adm-brand-sep, .adm-brand-sub { display: none; } }
         .auth-divider { margin: 16px 0; font-family: var(--font); color: var(--adm-muted); font-size: 0.76rem; display: flex; align-items: center; }
         .auth-divider::before, .auth-divider::after { content: ""; flex: 1; border-bottom: 1px solid var(--adm-border); margin: 0 8px; }
         .auth-google-btn { width: 100%; margin-bottom: 14px; padding: 11px 14px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-weight: 500; font-size: 0.88rem; border: 1px solid var(--adm-border-strong); background: var(--adm-surface); color: var(--adm-text); border-radius: var(--radius); cursor: pointer; font-family: inherit; }
@@ -922,75 +1051,71 @@
     </style>
 </head>
 <body>
-    <header id="main-header">
-        <div class="header-container">
-            <a href="index.html" class="logo" aria-label="DP.PORTFOLIO">
-                <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" alt="DP.PORTFOLIO" class="logo-img"></span>
-                <span class="logo-sub">Portfolio</span>
-            </a>
-            <div class="header-right">
-                <button id="logout-btn" class="logout-btn-header" style="display:none;">Atsijungti</button>
-                <button type="button" class="burger" id="burger-menu" aria-label="Atidaryti meniu" aria-expanded="false" aria-controls="nav-overlay">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </button>
+    <div id="boot-splash" role="status" aria-live="polite" aria-label="Atkuriamas valdymo skydas">
+        <div class="boot-window">
+            <div class="boot-window-top">
+                <span class="boot-window-brand">DP.PORTFOLIO</span>
+                <span class="boot-window-host" id="boot-splash-host">portfolio.dominikphotofficial.lt</span>
+            </div>
+            <div class="boot-window-row">
+                <span class="boot-spinner" aria-hidden="true"></span>
+                <div>
+                    <p class="boot-window-title" id="boot-splash-title">Atnaujinamas valdymo skydas</p>
+                    <p class="boot-window-status" id="boot-splash-status">Atkuriamas prisijungimas ir paskutinė darbo sritis…</p>
+                </div>
+            </div>
+            <div class="boot-progress-track" aria-hidden="true">
+                <span class="boot-progress-fill"></span>
             </div>
         </div>
-    </header>
-
-    <div class="nav-overlay" id="nav-overlay" aria-hidden="true">
-        <div class="nav-panel" role="dialog" aria-modal="true" aria-label="Navigacija">
-            <div>
-                <div class="nav-panel-top">
-                    <span class="nav-panel-label">Meniu</span>
-                    <button type="button" class="nav-close" id="nav-close" aria-label="Uždaryti meniu">&times;</button>
-                </div>
-                <nav class="mobile-nav">
-                    <a href="index.html" class="nav-link"><span class="nav-num">01</span><span class="nav-label-text">Darbai</span></a>
-                    <a href="tfp-booking.html" class="nav-link"><span class="nav-num">02</span><span class="nav-label-text">TFP Registracija</span></a>
-                    <a href="services.html" class="nav-link"><span class="nav-num">03</span><span class="nav-label-text">Paslaugos</span></a>
-                    <a href="biography.html" class="nav-link"><span class="nav-num">04</span><span class="nav-label-text">Biografija</span></a>
-                    <a href="about.html" class="nav-link"><span class="nav-num">05</span><span class="nav-label-text">Apie</span></a>
-                    <a href="contacts.html" class="nav-link"><span class="nav-num">06</span><span class="nav-label-text">Kontaktai</span></a>
-                    <a href="privacy-policy.html" class="nav-link nav-secondary"><span class="nav-label-text">Privatumo Politika</span></a>
-                    <a href="terms-of-service.html" class="nav-link nav-secondary"><span class="nav-label-text">Paslaugų Sąlygos</span></a>
-                </nav>
-            </div>
-            <div class="nav-panel-footer">
-                <div class="nav-panel-langs" aria-label="Kalba">
-<a href="https://dominikphotofficial.lt" class="active">LT</a>
-                    <a href="https://en.dominikphotofficial.lt">EN</a>
-                    <a href="https://pl.dominikphotofficial.lt">PL</a>
-                    <a href="https://ru.dominikphotofficial.lt">RU</a>
-                    <a href="https://kr.dominikphotofficial.lt">KR</a>
-                </div>
-                <div class="nav-panel-meta">
-                    <a href="mailto:info@dominikphotofficial.lt">info@dominikphotofficial.lt</a>
-                    <a href="https://instagram.com/dominikphotofficial" target="_blank" rel="noopener noreferrer">@dominikphotofficial</a>
-                </div>
+    </div>
+    <script>
+        (function() {
+            try {
+                var hostEl = document.getElementById('boot-splash-host');
+                if (hostEl && window.location.hostname) {
+                    hostEl.textContent = window.location.hostname.includes('dominikphotofficial.lt')
+                        ? 'portfolio.dominikphotofficial.lt'
+                        : window.location.host;
+                }
+                var tabLabels = {
+                    tfp: 'TFP Užklausos',
+                    services: 'Mokamos Paslaugos',
+                    contacts: 'Žinutės (Kontaktai)',
+                    reviews: 'Atsiliepimai',
+                    'email-diag': 'El. Pašto Būsena',
+                    vmi: 'VMI Suvestinė',
+                    team: 'Komanda & Teisės',
+                    sheets: 'Google Sheets',
+                    profile: 'Profilis & 2FA'
+                };
+                var hashTab = (window.location.hash || '').replace(/^#(?:tab=)?/, '');
+                var savedTab = (tabLabels[hashTab] ? hashTab : '') || localStorage.getItem('dp_admin_active_tab') || '';
+                var statusEl = document.getElementById('boot-splash-status');
+                if (statusEl && savedTab && tabLabels[savedTab]) {
+                    statusEl.textContent = 'Atkuriamas darbas: ' + tabLabels[savedTab] + '…';
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <div class="adm-topbar">
+        <div class="adm-topbar-inner">
+            <a href="index.html" class="adm-brand" aria-label="DP.PORTFOLIO – į svetainę">
+                <img src="https://iili.io/fjNLbs4.png" alt="" class="adm-brand-logo">
+                <span class="adm-brand-name">DP.PORTFOLIO</span>
+                <span class="adm-brand-sep" aria-hidden="true"></span>
+                <span class="adm-brand-sub">Administracija</span>
+            </a>
+            <div class="adm-topbar-right">
+                <button id="logout-btn" class="logout-btn-header" style="display:none;">Atsijungti</button>
             </div>
         </div>
     </div>
 
-    <!-- Saugus Prisijungimas ir Registracija el. paštu ir Google -->
+    <!-- Saugus Prisijungimas el. paštu ir Google -->
     <div id="auth-section">
-        <h2 style="font-size: var(--fs-xl); margin: 0 0 var(--sp-2);">
-            Administracija
-        </h2>
-        <p class="adm-text-muted" style="font-size: var(--fs-sm); margin: 0 0 var(--sp-4);">
-            Prisijunkite arba užsiregistruokite į DP.PORTFOLIO valdymo skydą
-        </p>
-
-        <!-- Segmented Tabs: Prisijungti / Registruotis -->
-        <div class="auth-tabs" role="tablist">
-            <button type="button" id="tab-login-btn" class="auth-tab-btn active" role="tab" aria-selected="true" onclick="switchAuthTab('login')">
-                Prisijungti
-            </button>
-            <button type="button" id="tab-register-btn" class="auth-tab-btn" role="tab" aria-selected="false" onclick="switchAuthTab('register')">
-                Registruotis
-            </button>
-        </div>
+        <p class="auth-kicker">DP.PORTFOLIO</p>
+        <h2 class="auth-title">Prisijungimas</h2>
 
         <!-- Feedback alert -->
         <div id="auth-status-feedback" class="auth-feedback-box"></div>
@@ -1000,10 +1125,17 @@
             <!-- Google Sign-in Button -->
             <button type="button" id="admin-login-google-btn" onclick="performGoogleLogin()" class="auth-google-btn">
                 <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
-                Prisijungti su Google
+                Tęsti su Google
             </button>
 
-            <div class="adm-divider-or"><span>arba el. paštu</span></div>
+            <div class="adm-divider-or"><span>arba</span></div>
+
+            <button type="button" id="admin-email-toggle" class="admin-btn-outline auth-email-toggle" aria-expanded="false" aria-controls="email-login-box"
+                onclick="var b=document.getElementById('email-login-box');b.hidden=!b.hidden;this.setAttribute('aria-expanded',String(!b.hidden));if(!b.hidden){var i=document.getElementById('admin-email');if(i)i.focus();}">
+                Prisijungti el. paštu
+            </button>
+
+            <div id="email-login-box" hidden>
 
             <div class="adm-field-group">
                 <label class="field-label" for="admin-email">El. pašto adresas</label>
@@ -1039,10 +1171,11 @@
             <button type="button" id="admin-forgot-password-btn" onclick="performForgotPassword()" class="admin-btn-outline" style="width: 100%; margin-bottom: 8px; font-size: 0.8rem; padding: 10px;">
                 Pamiršote slaptažodį? Siųsti nustatymo nuorodą
             </button>
+            </div>
         </div>
 
-        <!-- 2. REGISTRATION PANEL -->
-        <div id="panel-register" style="display: none;">
+        <!-- 2. REGISTRATION PANEL (paslėpta) -->
+        <div id="panel-register" hidden style="display: none;">
             <button type="button" id="admin-register-google-btn" onclick="performGoogleRegistration()" class="auth-google-btn">
                 <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
                 Užsiregistruoti su Google
@@ -1077,6 +1210,11 @@
                 Naujai užregistruotos paskyros prijungiamos prie sistemos. Savininkui suteikiamos Super Admin teisės.
             </p>
         </div>
+        <p class="auth-links">
+            <a href="privacy-policy.html">Privatumo politika</a>
+            <span aria-hidden="true">·</span>
+            <a href="terms-of-service.html">Paslaugų sąlygos</a>
+        </p>
     </div>
 
     <!-- Immediate UI Controller Script for Instant Button Responsiveness -->
@@ -1156,42 +1294,6 @@
             window.performForgotPassword = function() {
                 triggerOrWait('_realPerformForgotPassword', 'Ruošiama slaptažodžio atstatymo nuoroda...');
             };
-
-            // Unified navigation drawer handler
-            var adminBurger = document.getElementById('burger-menu');
-            var adminNavOverlay = document.getElementById('nav-overlay');
-            var adminNavClose = document.getElementById('nav-close');
-            var closeAdminDrawer = function() {
-                if (!adminBurger || !adminNavOverlay) return;
-                adminBurger.classList.remove('active');
-                adminBurger.setAttribute('aria-expanded', 'false');
-                adminNavOverlay.classList.remove('active');
-                adminNavOverlay.setAttribute('aria-hidden', 'true');
-                document.body.classList.remove('menu-open');
-            };
-            if (adminBurger && adminNavOverlay) {
-                adminBurger.addEventListener('click', function() {
-                    var open = adminNavOverlay.classList.toggle('active');
-                    adminBurger.classList.toggle('active', open);
-                    adminBurger.setAttribute('aria-expanded', open ? 'true' : 'false');
-                    adminNavOverlay.setAttribute('aria-hidden', open ? 'false' : 'true');
-                    document.body.classList.toggle('menu-open', open);
-                });
-            }
-            if (adminNavClose) adminNavClose.addEventListener('click', closeAdminDrawer);
-            if (adminNavOverlay) {
-                adminNavOverlay.addEventListener('click', function(e) {
-                    if (e.target === adminNavOverlay) closeAdminDrawer();
-                });
-                adminNavOverlay.querySelectorAll('.nav-link').forEach(function(l) {
-                    l.addEventListener('click', closeAdminDrawer);
-                });
-            }
-            document.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && adminNavOverlay && adminNavOverlay.classList.contains('active')) {
-                    closeAdminDrawer();
-                }
-            });
         })();
     </script>
 
@@ -2428,10 +2530,10 @@
             }
         })();
 
-        import { db, auth, storage, googleProvider, firebaseConfig, getAuthActionSettings } from './firebase-config.js';
+        import { db, auth, authPersistenceReady, storage, googleProvider, firebaseConfig, getAuthActionSettings } from './firebase-config.js';
         import { getReviewsVisibility, setReviewsVisibility, subscribeReviewsVisibility, fetchReviewsList, createNewReview, toggleReviewItem, deleteReviewItem } from './reviews-manager.js';
         import { escapeReviewText as escapeReview, safeReviewLink } from './review-render-utils.js';
-        import { collection, query, orderBy, onSnapshot, doc, getDoc, getDocs, where, updateDoc, deleteDoc, addDoc, setDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
+        import { collection, query, orderBy, onSnapshot, doc, getDoc, getDocFromServer, getDocs, where, updateDoc, deleteDoc, addDoc, setDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
         import { signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut, onAuthStateChanged, sendPasswordResetEmail, GoogleAuthProvider, updatePassword, updateEmail, verifyBeforeUpdateEmail, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-auth.js";
         import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-storage.js";
         import { getDefaultContent, getGalleryHtml, getReceiptHtml, buildFinalHtml, htmlToPlainText, EMAIL_CONFIG, buildInvitationEmail, buildPasswordResetInstructionEmail, buildReviewInvitationEmail, escapeEmailHtml } from './email-templates.js';
@@ -2460,7 +2562,93 @@
         let activeSpreadsheetId = localStorage.getItem('dp_active_spreadsheet_id') || '';
         let activeSpreadsheetTitle = localStorage.getItem('dp_active_spreadsheet_title') || 'DP.PORTFOLIO Užsakymai & Finansai';
 
-        const ADMIN_EMAIL = "dominikphotofficial.lt@gmail.com"; 
+        const ADMIN_EMAIL = "dominikphotofficial.lt@gmail.com";
+
+        // 2FA patvirtinimas įsimenamas šiame įrenginyje 30 d. (išlieka po perkrovimo ir uždarius skirtuką)
+        const TWOFA_KEY = 'dp_2fa_ok';
+        const TWOFA_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+        function is2faPassed() {
+            try {
+                const d = JSON.parse(localStorage.getItem(TWOFA_KEY) || 'null');
+                const u = auth.currentUser;
+                return !!(d && u && d.uid === u.uid && Date.now() < d.until);
+            } catch (_) { return false; }
+        }
+        function set2faPassed() {
+            try {
+                const u = auth.currentUser;
+                if (u) localStorage.setItem(TWOFA_KEY, JSON.stringify({ uid: u.uid, until: Date.now() + TWOFA_TTL_MS }));
+                sessionStorage.setItem('dp_2fa_passed', 'true');
+            } catch (_) {}
+        }
+        function clear2faPassed() {
+            try { localStorage.removeItem(TWOFA_KEY); } catch (_) {}
+            try { sessionStorage.removeItem('dp_2fa_passed'); } catch (_) {}
+        }
+
+        // Darbo srities (aktyvaus puslapio, filtrų ir užduočių) atmintis perkrovus
+        const ACTIVE_TAB_KEY = 'dp_admin_active_tab';
+        const WORKSPACE_STATE_KEY = 'dp_admin_workspace_state';
+        const TAB_LABELS_LT = {
+            tfp: 'TFP Užklausos',
+            services: 'Mokamos Paslaugos',
+            contacts: 'Žinutės (Kontaktai)',
+            reviews: 'Atsiliepimai',
+            'email-diag': 'El. Pašto Būsena',
+            vmi: 'VMI Suvestinė',
+            team: 'Komanda & Teisės',
+            sheets: 'Google Sheets',
+            profile: 'Profilis & 2FA'
+        };
+        const VALID_ADMIN_TABS = new Set(Object.keys(TAB_LABELS_LT));
+        let workspaceRestoredOnBoot = false;
+        let pendingDrawerRestore = null;
+        let pendingScrollRestoreY = null;
+
+        function setBootSplashStatus(titleText, statusText) {
+            const tEl = document.getElementById('boot-splash-title');
+            const sEl = document.getElementById('boot-splash-status');
+            if (tEl && titleText) tEl.textContent = titleText;
+            if (sEl && statusText) sEl.textContent = statusText;
+        }
+
+        function finishBootSplash() {
+            document.documentElement.classList.remove('auth-booting');
+        }
+
+        function normalizeTabFromHash() {
+            const raw = (window.location.hash || '').replace(/^#(?:tab=)?/, '').trim();
+            return VALID_ADMIN_TABS.has(raw) ? raw : '';
+        }
+
+        function loadWorkspaceState() {
+            try {
+                const raw = sessionStorage.getItem(WORKSPACE_STATE_KEY) || localStorage.getItem(WORKSPACE_STATE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function saveWorkspaceState(partial = {}) {
+            try {
+                const prev = loadWorkspaceState();
+                const next = {
+                    ...prev,
+                    ...partial,
+                    tab: partial.tab || prev.tab || localStorage.getItem(ACTIVE_TAB_KEY) || '',
+                    updatedAt: Date.now()
+                };
+                const json = JSON.stringify(next);
+                sessionStorage.setItem(WORKSPACE_STATE_KEY, json);
+                localStorage.setItem(WORKSPACE_STATE_KEY, json);
+                if (next.tab && VALID_ADMIN_TABS.has(next.tab)) {
+                    localStorage.setItem(ACTIVE_TAB_KEY, next.tab);
+                    sessionStorage.setItem(ACTIVE_TAB_KEY, next.tab);
+                }
+            } catch (_) {}
+        }
+
         const OWNER_EMAILS = [
             "dominikphotofficial.lt@gmail.com",
             "dominik.suskevic@gmail.com",
@@ -2482,7 +2670,7 @@
 
         function requireVerifiedAdminAuth(actionLabel = 'šį veiksmą') {
             const user = auth.currentUser;
-            const has2Fa = sessionStorage.getItem('dp_2fa_passed') === 'true';
+            const has2Fa = is2faPassed();
             if (!user || user.isAnonymous || !has2Fa || !currentAdminSession) {
                 showToast(`Norint atlikti ${actionLabel}, būtinas patvirtintas administratoriaus prisijungimas.`, 'error');
                 return false;
@@ -2624,7 +2812,7 @@
             const domainEl = document.getElementById('diag-auth-domain');
             const mfaStatusEl = document.getElementById('diag-auth-2fa-status');
 
-            const has2FaPassed = sessionStorage.getItem('dp_2fa_passed') === 'true';
+            const has2FaPassed = is2faPassed();
 
             if (userEl) userEl.innerText = u ? (u.isAnonymous ? 'Anonimas (Sesija)' : 'Prisijungęs') : 'Atsijungęs';
             if (emailEl) emailEl.innerText = u?.email || (currentAdminSession?.email || 'Nėra');
@@ -2721,7 +2909,7 @@
             window.recordDiagnosticOp('DB_PING_TEST', 'PENDING', 'Tikrinamas ryšys su Firestore...');
 
             try {
-                const testSnap = await getDoc(doc(db, "settings", "global"));
+                const testSnap = await getDocFromServer(doc(db, "settings", "reviews"));
                 const timeStr = new Date().toLocaleTimeString('lt-LT');
                 if (pingEl) pingEl.innerText = `OK (${timeStr})`;
                 if (statusBadge) {
@@ -2948,20 +3136,42 @@
                 styleEl.remove();
             }
 
-            // 5. Intelligent tab navigation based on role
-            const activeTabBtn = document.querySelector('.tab-btn.active');
-            const isCurrentTabHidden = !activeTabBtn || activeTabBtn.style.display === 'none';
+            // 5. Intelligent tab navigation & reload restoration based on role permissions
+            const permittedMap = {
+                tfp: canSeeTfp,
+                services: canSeeServices,
+                contacts: canSeeContacts,
+                reviews: canSeeReviews,
+                'email-diag': canSeeEmailDiag,
+                vmi: canSeeVmi,
+                team: canSeeTeam,
+                sheets: canSeeSheets,
+                profile: true
+            };
+            const hashTab = normalizeTabFromHash();
+            const storedTab = (() => {
+                try {
+                    return sessionStorage.getItem(ACTIVE_TAB_KEY) || localStorage.getItem(ACTIVE_TAB_KEY) || '';
+                } catch (_) {
+                    return '';
+                }
+            })();
 
-            if (isAccountant) {
-                switchTab('vmi');
-            } else if (isPhotographer) {
-                switchTab('tfp');
-            } else if (isCurrentTabHidden) {
-                if (canSeeTfp) switchTab('tfp');
-                else if (canSeeVmi) switchTab('vmi');
-                else if (canSeeServices) switchTab('services');
-                else if (canSeeContacts) switchTab('contacts');
+            let targetTab = '';
+            if (hashTab && permittedMap[hashTab]) {
+                targetTab = hashTab;
+            } else if (storedTab && permittedMap[storedTab]) {
+                targetTab = storedTab;
+            } else if (isAccountant && canSeeVmi) {
+                targetTab = 'vmi';
+            } else if (isPhotographer && canSeeTfp) {
+                targetTab = 'tfp';
+            } else {
+                const fallbackOrder = ['tfp', 'vmi', 'services', 'contacts', 'reviews', 'sheets', 'email-diag', 'team', 'profile'];
+                targetTab = fallbackOrder.find(t => permittedMap[t]) || 'profile';
             }
+
+            switchTab(targetTab);
         }
 
         // Automatiškai pažymėti atitinkamas teisių varneles kuriant/redaguojant komandos narį
@@ -3083,15 +3293,83 @@
             }
         });
 
+        function restoreWorkspaceControlsOnBoot() {
+            if (workspaceRestoredOnBoot) return;
+            workspaceRestoredOnBoot = true;
+            const ws = loadWorkspaceState();
+
+            if (ws.tfp) {
+                tfpFilters.search = typeof ws.tfp.search === 'string' ? ws.tfp.search : '';
+                tfpFilters.status = typeof ws.tfp.status === 'string' ? ws.tfp.status : 'all';
+                const tfpIn = document.getElementById('tfp-search-input');
+                const tfpClr = document.getElementById('tfp-search-clear');
+                if (tfpIn) tfpIn.value = tfpFilters.search;
+                if (tfpClr) tfpClr.style.display = tfpFilters.search ? 'block' : 'none';
+                document.querySelectorAll('#tfp-filter-pills .filter-pill').forEach(b => {
+                    b.classList.toggle('active', b.getAttribute('data-filter') === tfpFilters.status);
+                });
+            }
+            if (ws.services) {
+                srvFilters.search = typeof ws.services.search === 'string' ? ws.services.search : '';
+                srvFilters.status = typeof ws.services.status === 'string' ? ws.services.status : 'all';
+                const srvIn = document.getElementById('srv-search-input');
+                const srvClr = document.getElementById('srv-search-clear');
+                if (srvIn) srvIn.value = srvFilters.search;
+                if (srvClr) srvClr.style.display = srvFilters.search ? 'block' : 'none';
+                document.querySelectorAll('#srv-filter-pills .filter-pill').forEach(b => {
+                    b.classList.toggle('active', b.getAttribute('data-filter') === srvFilters.status);
+                });
+            }
+            if (ws.contacts) {
+                contactFilters.search = typeof ws.contacts.search === 'string' ? ws.contacts.search : '';
+                contactFilters.status = typeof ws.contacts.status === 'string' ? ws.contacts.status : 'all';
+                const cIn = document.getElementById('contact-search-input');
+                const cClr = document.getElementById('contact-search-clear');
+                if (cIn) cIn.value = contactFilters.search;
+                if (cClr) cClr.style.display = contactFilters.search ? 'block' : 'none';
+                document.querySelectorAll('#contact-filter-pills .filter-pill').forEach(b => {
+                    b.classList.toggle('active', b.getAttribute('data-filter') === contactFilters.status);
+                });
+            }
+            if (ws.vmiPeriod) {
+                const vmiPer = document.getElementById('vmi-period-filter');
+                if (vmiPer) vmiPer.value = ws.vmiPeriod;
+                document.querySelectorAll('[id^="btn-period-"]').forEach(btn => btn.classList.remove('active'));
+                const suffix = ws.vmiPeriod === 'ALL' ? 'ALL' : ws.vmiPeriod.replace('2026-', '').replace('2026', '2026');
+                document.getElementById('btn-period-' + suffix)?.classList.add('active');
+            }
+            if (ws.vmiMethod) {
+                const vmiMet = document.getElementById('vmi-deduction-method');
+                if (vmiMet) vmiMet.value = ws.vmiMethod;
+                document.getElementById('btn-method-flat30')?.classList.toggle('active', ws.vmiMethod === 'flat30');
+                document.getElementById('btn-method-actual')?.classList.toggle('active', ws.vmiMethod === 'actual');
+            }
+            if (ws.openEdit && ws.openEdit.type && ws.openEdit.id) {
+                pendingDrawerRestore = ws.openEdit;
+            }
+            if (typeof ws.scrollY === 'number' && ws.scrollY > 40) {
+                pendingScrollRestoreY = ws.scrollY;
+                requestAnimationFrame(() => {
+                    if (pendingScrollRestoreY !== null) {
+                        window.scrollTo({ top: pendingScrollRestoreY, behavior: 'auto' });
+                        pendingScrollRestoreY = null;
+                    }
+                });
+            }
+        }
+
         function unlockDashboard(session) {
             const user = auth.currentUser;
-            if (!user || user.isAnonymous || sessionStorage.getItem('dp_2fa_passed') !== 'true') {
+            if (!user || user.isAnonymous || !is2faPassed()) {
                 return;
             }
+            restoreWorkspaceControlsOnBoot();
             authSection.style.display = 'none';
             dashboardSection.style.display = 'block';
             logoutBtn.style.display = 'block';
             applyUserRole(session);
+            const activeTabName = TAB_LABELS_LT[localStorage.getItem(ACTIVE_TAB_KEY)] || 'Valdymo skydas';
+            setBootSplashStatus('Paleidžiamas valdymo skydas', `Atidaroma: ${activeTabName}…`);
 
             if (!dashboardListenersInitialized) {
                 dashboardListenersInitialized = true;
@@ -3120,6 +3398,7 @@
                     loadBillingSettings();
                 }
                 if (canSeeSheets) loadSheetsSettings();
+                getDocFromServer(doc(db, 'settings', 'reviews')).catch(() => {});
             }
         }
 
@@ -3128,8 +3407,9 @@
             try {
                 localStorage.removeItem('dp_admin_session');
                 sessionStorage.removeItem('dp_admin_session');
-                sessionStorage.removeItem('dp_2fa_passed');
+                clear2faPassed();
                 sessionStorage.removeItem('dp_pending_2fa');
+                sessionStorage.removeItem(WORKSPACE_STATE_KEY);
             } catch(e) {}
             currentAdminSession = null;
             cachedBillingSettings = null;
@@ -3236,25 +3516,26 @@
             };
         }
 
-        // Saugus Auth būsenos valdymas su 2FA apsauga
-        onAuthStateChanged(auth, async (user) => {
+        // Saugus Auth būsenos valdymas su 2FA apsauga ir sklandžiu sesijos atkūrimu
+        async function handleAuthState(user) {
             const btn = document.getElementById('admin-login-email-btn');
             if (btn) { btn.disabled = false; btn.innerText = 'Prisijungti'; }
 
             window.updateDiagnosticsUI?.();
 
             if (user && !user.isAnonymous) {
+                setBootSplashStatus('Atkuriamas valdymo skydas', 'Tikrinamos administratoriaus teisės ir sesija…');
                 updateSheetsAuthStatus(user);
                 const userEmail = (user.email || "").toLowerCase().trim();
                 const isOwner = isOwnerAccount(userEmail);
 
-                // Saugumo patikra: ar šioje sesijoje atliktas 2FA patvirtinimas?
+                // Saugumo patikra: ar šiame įrenginyje atliktas 2FA patvirtinimas?
                 const isGoogleUser = Boolean(user.providerData && user.providerData.some(p => p.providerId === 'google.com'));
                 if (isGoogleUser) {
-                    sessionStorage.setItem('dp_2fa_passed', 'true');
+                    set2faPassed();
                 }
 
-                const has2FaPassed = sessionStorage.getItem('dp_2fa_passed') === 'true';
+                const has2FaPassed = is2faPassed();
                 if (!has2FaPassed) {
                     const pending2Fa = sessionStorage.getItem('dp_pending_2fa');
                     if (pending2Fa) {
@@ -3263,6 +3544,10 @@
                             if (pData.email === userEmail && Date.now() < pData.expiresAt) {
                                 const container2fa = document.getElementById('auth-2fa-container');
                                 if (container2fa) container2fa.style.display = 'block';
+                                const emailBox = document.getElementById('email-login-box');
+                                if (emailBox) emailBox.hidden = false;
+                                const emailToggle = document.getElementById('admin-email-toggle');
+                                if (emailToggle) emailToggle.setAttribute('aria-expanded', 'true');
                                 const googleBtn = document.getElementById('admin-login-google-btn');
                                 if (googleBtn) googleBtn.style.display = 'none';
                                 const emailInp = document.getElementById('admin-email');
@@ -3273,15 +3558,15 @@
                                 if (loginBtn) loginBtn.style.display = 'none';
                                 const forgotBtn = document.getElementById('admin-forgot-password-btn');
                                 if (forgotBtn) forgotBtn.style.display = 'none';
-                                return;
                             }
                         } catch(e) {}
                     }
-                    // Jei 2FA dar nepatvirtintas, neatidarome valdymo skydo
+                    // Jei 2FA dar nepatvirtintas, neatidarome valdymo skydo – rodome prisijungimo langą
+                    authSection.style.display = 'block';
+                    dashboardSection.style.display = 'none';
+                    logoutBtn.style.display = 'none';
                     return;
                 }
-
-
 
                 if (isOwner) {
                     unlockDashboard({
@@ -3307,7 +3592,7 @@
                             await signOut(auth);
                             detachAllDashboardListeners();
                             currentAdminSession = null;
-                            sessionStorage.removeItem('dp_2fa_passed');
+                            clear2faPassed();
                             sessionStorage.removeItem('dp_pending_2fa');
                             authSection.style.display = 'block';
                             dashboardSection.style.display = 'none';
@@ -3315,6 +3600,22 @@
                         }
                     } catch(err) {
                         console.error("Team check error:", err);
+                        const denied = err && (err.code === 'permission-denied' || err.code === 'unauthenticated');
+                        if (!denied) {
+                            // Laikina klaida (tinklas / Firestore): nenutraukiame sesijos, bandome dar kartą
+                            window.__teamCheckRetries = (window.__teamCheckRetries || 0) + 1;
+                            if (window.__teamCheckRetries <= 3) {
+                                setTimeout(() => handleAuthState(auth.currentUser), 2000 * window.__teamCheckRetries);
+                            }
+                            if (authFeedback) {
+                                authFeedback.className = 'auth-feedback-box is-err';
+                                authFeedback.style.display = 'block';
+                                authFeedback.textContent = 'Nepavyko patikrinti prieigos (ryšio klaida). Bandoma iš naujo…';
+                            }
+                            authSection.style.display = 'block';
+                            dashboardSection.style.display = 'none';
+                            return;
+                        }
                         await signOut(auth).catch(() => {});
                         detachAllDashboardListeners();
                         currentAdminSession = null;
@@ -3335,6 +3636,30 @@
                 dashboardSection.style.display = 'none';
                 logoutBtn.style.display = 'none';
             }
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            try {
+                await authPersistenceReady;
+                if (typeof auth.authStateReady === 'function') {
+                    await auth.authStateReady();
+                }
+                await handleAuthState(auth.currentUser || user);
+            } finally {
+                finishBootSplash();
+            }
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (currentAdminSession && dashboardSection && dashboardSection.style.display !== 'none') {
+                saveWorkspaceState({ scrollY: window.scrollY || 0 });
+            }
+        });
+
+        window.addEventListener('hashchange', () => {
+            if (!currentAdminSession) return;
+            const hTab = normalizeTabFromHash();
+            if (hTab) switchTab(hTab);
         });
 
         // Password Reset / Account Setup Link via Email
@@ -3427,6 +3752,10 @@
             // Display 2FA UI
             const container2fa = document.getElementById('auth-2fa-container');
             if (container2fa) container2fa.style.display = 'block';
+            const emailBox = document.getElementById('email-login-box');
+            if (emailBox) emailBox.hidden = false;
+            const emailToggle = document.getElementById('admin-email-toggle');
+            if (emailToggle) emailToggle.setAttribute('aria-expanded', 'true');
             const googleBtn = document.getElementById('admin-login-google-btn');
             if (googleBtn) googleBtn.style.display = 'none';
             const emailInp = document.getElementById('admin-email');
@@ -3458,7 +3787,7 @@
 
         function reset2FaView() {
             sessionStorage.removeItem('dp_pending_2fa');
-            sessionStorage.removeItem('dp_2fa_passed');
+            clear2faPassed();
             const container2fa = document.getElementById('auth-2fa-container');
             if (container2fa) container2fa.style.display = 'none';
             const googleBtn = document.getElementById('admin-login-google-btn');
@@ -3493,7 +3822,7 @@
                 }
                 if (input && input === data.code) {
                     sessionStorage.removeItem('dp_pending_2fa');
-                    sessionStorage.setItem('dp_2fa_passed', 'true');
+                    set2faPassed();
                     showToast("2FA patvirtinta sėkmingai!");
                     window.recordDiagnosticOp?.('2FA_VERIFY', 'SUCCESS', { email: data.email });
                     unlockDashboard(data.session);
@@ -3667,7 +3996,7 @@
                     userSession = syncRes.session;
                 }
 
-                sessionStorage.setItem('dp_2fa_passed', 'true');
+                set2faPassed();
                 showToast(`Sveiki prisijungę, ${userSession.name}!`);
                 unlockDashboard(userSession);
             } catch(e) {
@@ -3845,7 +4174,7 @@
                     userSession = syncRes.session;
                 }
 
-                sessionStorage.setItem('dp_2fa_passed', 'true');
+                set2faPassed();
                 showToast(`Paskyra sėkmingai sukurta! Sveiki, ${name}!`);
                 unlockDashboard(userSession);
             } catch(regErr) {
@@ -3924,7 +4253,7 @@
                     userSession = syncRes.session;
                 }
 
-                sessionStorage.setItem('dp_2fa_passed', 'true');
+                set2faPassed();
                 showToast(`Google registracija sėkminga! Sveiki, ${userSession.name}!`);
                 unlockDashboard(userSession);
             } catch(e) {
@@ -4051,6 +4380,13 @@
             if (tab === 'team') { loadTeamMembers(); loadAuditLogs(); }
             if (tab === 'sheets') initGoogleSheetsTab();
             if (tab === 'profile') initProfileTab();
+
+            if (VALID_ADMIN_TABS.has(tab)) {
+                saveWorkspaceState({ tab });
+                if (window.location.hash !== '#' + tab) {
+                    try { history.replaceState(null, '', '#' + tab); } catch (_) {}
+                }
+            }
         };
 
         // Self-Service Admin Profile Functions (Change Password, Update Email, 2FA Settings)
@@ -4530,6 +4866,14 @@
                 `;
                 list.appendChild(reqDiv);
             });
+            if (pendingDrawerRestore && pendingDrawerRestore.type === 'tfp') {
+                const drawerEl = document.getElementById(`edit-section-tfp-${pendingDrawerRestore.id}`);
+                if (drawerEl) {
+                    drawerEl.style.display = 'block';
+                    drawerEl.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+                    pendingDrawerRestore = null;
+                }
+            }
         }
 
         // TFP search and filter pill listeners
@@ -4537,6 +4881,7 @@
             tfpFilters.search = e.target.value;
             const clearBtn = document.getElementById('tfp-search-clear');
             if (clearBtn) clearBtn.style.display = e.target.value ? 'block' : 'none';
+            saveWorkspaceState({ tfp: { ...tfpFilters } });
             renderTFPList();
         });
 
@@ -4545,6 +4890,7 @@
             if (input) input.value = '';
             tfpFilters.search = '';
             document.getElementById('tfp-search-clear').style.display = 'none';
+            saveWorkspaceState({ tfp: { ...tfpFilters } });
             renderTFPList();
         });
 
@@ -4553,6 +4899,7 @@
                 document.querySelectorAll('#tfp-filter-pills .filter-pill').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 tfpFilters.status = btn.getAttribute('data-filter');
+                saveWorkspaceState({ tfp: { ...tfpFilters } });
                 renderTFPList();
             });
         });
@@ -4815,6 +5162,14 @@
                 `;
                 list.appendChild(reqDiv);
             });
+            if (pendingDrawerRestore && pendingDrawerRestore.type === 'srv') {
+                const drawerEl = document.getElementById(`edit-section-srv-${pendingDrawerRestore.id}`);
+                if (drawerEl) {
+                    drawerEl.style.display = 'block';
+                    drawerEl.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+                    pendingDrawerRestore = null;
+                }
+            }
         }
 
         // Services search and filter pill listeners
@@ -4822,6 +5177,7 @@
             srvFilters.search = e.target.value;
             const clearBtn = document.getElementById('srv-search-clear');
             if (clearBtn) clearBtn.style.display = e.target.value ? 'block' : 'none';
+            saveWorkspaceState({ services: { ...srvFilters } });
             renderServiceList();
         });
 
@@ -4830,6 +5186,7 @@
             if (input) input.value = '';
             srvFilters.search = '';
             document.getElementById('srv-search-clear').style.display = 'none';
+            saveWorkspaceState({ services: { ...srvFilters } });
             renderServiceList();
         });
 
@@ -4838,6 +5195,7 @@
                 document.querySelectorAll('#srv-filter-pills .filter-pill').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 srvFilters.status = btn.getAttribute('data-filter');
+                saveWorkspaceState({ services: { ...srvFilters } });
                 renderServiceList();
             });
         });
@@ -4883,6 +5241,7 @@
             if (el) {
                 const isHidden = (el.style.display === 'none' || !el.style.display);
                 el.style.display = isHidden ? 'block' : 'none';
+                saveWorkspaceState({ openEdit: isHidden ? { type, id } : null });
                 if (isHidden) {
                     el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 }
@@ -5383,6 +5742,7 @@
             contactFilters.search = e.target.value;
             const clearBtn = document.getElementById('contact-search-clear');
             if (clearBtn) clearBtn.style.display = e.target.value ? 'block' : 'none';
+            saveWorkspaceState({ contacts: { ...contactFilters } });
             renderContactMessages();
         });
 
@@ -5391,6 +5751,7 @@
             if (input) input.value = '';
             contactFilters.search = '';
             document.getElementById('contact-search-clear').style.display = 'none';
+            saveWorkspaceState({ contacts: { ...contactFilters } });
             renderContactMessages();
         });
 
@@ -5399,6 +5760,7 @@
                 document.querySelectorAll('#contact-filter-pills .filter-pill').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 contactFilters.status = btn.getAttribute('data-filter');
+                saveWorkspaceState({ contacts: { ...contactFilters } });
                 renderContactMessages();
             });
         });
@@ -7311,6 +7673,7 @@ Narys galės susikurti savo slaptažodį pagal nurodytus žingsnius.`);
             const suffix = period === 'ALL' ? 'ALL' : period.replace('2026-', '').replace('2026', '2026');
             const activeBtn = document.getElementById('btn-period-' + suffix);
             if (activeBtn) activeBtn.classList.add('active');
+            saveWorkspaceState({ vmiPeriod: period });
 
             if (typeof recalculateAndRenderVmi === 'function') {
                 recalculateAndRenderVmi();
@@ -7325,6 +7688,7 @@ Narys galės susikurti savo slaptažodį pagal nurodytus žingsnius.`);
             }
             document.getElementById('btn-method-flat30')?.classList.toggle('active', method === 'flat30');
             document.getElementById('btn-method-actual')?.classList.toggle('active', method === 'actual');
+            saveWorkspaceState({ vmiMethod: method });
 
             if (typeof recalculateAndRenderVmi === 'function') {
                 recalculateAndRenderVmi();
