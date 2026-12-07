@@ -618,16 +618,16 @@ onDocumentParsed(() => {
         }, { passive: true });
     }
 
-    // Hero Photo Slideshow (5s auto-advance, morphing transparent frame geometry, directional reveal, pause on hover)
+    // Hero Photo Slideshow (5s auto-advance, interactive thumbnails, zero layout jump, pause on hover)
     const heroSection = document.querySelector(".hero");
     const heroSlides = document.querySelectorAll(".hero-slide");
     const progressLines = document.querySelectorAll(".hero-progress-line");
+    const heroThumbs = document.querySelectorAll(".hero-thumb");
     const heroCaptionEl = document.getElementById("hero-slide-caption");
     const heroCounterEl = document.getElementById("hero-slide-counter");
     const heroPrevBtn = document.querySelector(".hero-prev");
     const heroNextBtn = document.querySelector(".hero-next");
     const heroStageEl = document.querySelector(".hero-stage");
-    const heroFrameCanvas = document.querySelector(".hero-frame-canvas");
     const heroViewportEl = document.querySelector(".hero-slideshow-viewport");
 
     if (heroSlides.length > 1) {
@@ -637,35 +637,12 @@ onDocumentParsed(() => {
         const getSlideImg = (slide) => (slide && slide.tagName === "IMG" ? slide : slide?.querySelector("img"));
 
         const syncHeroStageGeometry = (slide, activeIndex) => {
-            if (!heroSection || !heroViewportEl || !slide) return;
+            if (!heroSection || !slide) return;
             const imgEl = getSlideImg(slide);
             const natW = Number(imgEl?.getAttribute("width")) || imgEl?.naturalWidth || 1200;
             const natH = Number(imgEl?.getAttribute("height")) || imgEl?.naturalHeight || 800;
-            const ratio = natW / natH;
-            const isPortrait = ratio < 1;
-
-            heroSection.setAttribute("data-layout", isPortrait ? "portrait" : "landscape");
+            heroSection.setAttribute("data-layout", natW / natH < 1 ? "portrait" : "landscape");
             heroSection.style.setProperty("--hero-progress", String((activeIndex + 1) / heroSlides.length));
-
-            if (window.innerWidth < 960 || !heroFrameCanvas) {
-                heroViewportEl.style.width = "";
-                heroViewportEl.style.height = "";
-                return;
-            }
-
-            const canvasRect = heroFrameCanvas.getBoundingClientRect();
-            const availW = Math.max(260, Math.floor(canvasRect.width) - 8);
-            const availH = Math.max(300, Math.floor(canvasRect.height) - 8);
-
-            let targetW = availW;
-            let targetH = Math.round(targetW / ratio);
-            if (targetH > availH) {
-                targetH = availH;
-                targetW = Math.round(targetH * ratio);
-            }
-
-            heroViewportEl.style.width = `${targetW}px`;
-            heroViewportEl.style.height = `${targetH}px`;
         };
 
         const preloadHeroSlide = (idx) => {
@@ -686,6 +663,9 @@ onDocumentParsed(() => {
                     void line.offsetWidth;
                     line.classList.add("active");
                 }
+            });
+            heroThumbs.forEach((thumb, i) => {
+                thumb.classList.toggle("active", i === (nextIdx % heroThumbs.length));
             });
         };
 
@@ -741,6 +721,20 @@ onDocumentParsed(() => {
                 startHeroTimer();
             });
         });
+        heroThumbs.forEach((btn, idx) => {
+            btn.addEventListener("click", () => {
+                setHeroSlide(idx);
+                startHeroTimer();
+            });
+        });
+        if (heroViewportEl) {
+            heroViewportEl.addEventListener("click", () => {
+                if (window.innerWidth >= 960) {
+                    setHeroSlide(heroIdx + 1);
+                    startHeroTimer();
+                }
+            });
+        }
         if (heroPrevBtn) {
             heroPrevBtn.addEventListener("click", () => {
                 setHeroSlide(heroIdx - 1);
@@ -757,14 +751,6 @@ onDocumentParsed(() => {
             heroStageEl.addEventListener("mouseenter", stopHeroTimer);
             heroStageEl.addEventListener("mouseleave", startHeroTimer);
         }
-
-        let heroResizeRaf = null;
-        window.addEventListener("resize", () => {
-            if (heroResizeRaf) cancelAnimationFrame(heroResizeRaf);
-            heroResizeRaf = requestAnimationFrame(() => {
-                syncHeroStageGeometry(heroSlides[heroIdx], heroIdx);
-            });
-        }, { passive: true });
 
         syncHeroStageGeometry(heroSlides[0], 0);
         preloadHeroSlide(1);

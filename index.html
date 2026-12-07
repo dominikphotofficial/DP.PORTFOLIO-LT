@@ -31,7 +31,7 @@
     <meta name="twitter:image" content="https://portfolio.dominikphotofficial.lt/assets/paslaugos-02.jpg">
     <meta name="twitter:image:alt" content="DP.PORTFOLIO – Asmeninė fotosesija gamtoje Kaune">
 
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Montserrat:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&subset=latin-ext&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <link rel="icon" type="image/png" href="https://iili.io/fjNLbs4.png">
 
@@ -144,17 +144,27 @@
     </script>
 </head>
 <body class="has-hero hero-light">
-    <header id="main-header">
+    <header id="main-header" class="header-editorial">
         <div class="header-container">
             <a href="index.html" class="logo" aria-label="DP.PORTFOLIO">
                 <span class="logo-mark"><img src="https://iili.io/fjNLbs4.png" alt="DP.PORTFOLIO" class="logo-img"></span>
-                <span class="logo-sub">Portfolio</span>
+                <span class="logo-wordmark">DP.PORTFOLIO</span>
             </a>
-            <button type="button" class="burger" id="burger-menu" aria-label="Atidaryti meniu" aria-expanded="false" aria-controls="nav-overlay">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
+            <nav class="header-desktop-nav" aria-label="Pagrindinė navigacija">
+                <a href="#work-showcase" class="header-nav-link">Darbai</a>
+                <a href="services.html" class="header-nav-link">Paslaugos</a>
+                <a href="tfp-booking.html" class="header-nav-link">TFP</a>
+                <a href="biography.html" class="header-nav-link">Biografija</a>
+                <a href="contacts.html" class="header-nav-link">Kontaktai</a>
+            </nav>
+            <div class="header-right">
+                <a href="services.html" class="header-cta-btn">Rezervuoti</a>
+                <button type="button" class="burger" id="burger-menu" aria-label="Atidaryti meniu" aria-expanded="false" aria-controls="nav-overlay">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -193,13 +203,13 @@
         </div>
     </div>
 
-    <section class="hero fade-in-up visible" data-layout="landscape">
+    <section class="hero hero-editorial fade-in-up visible" data-layout="landscape">
         <div class="hero-theme-bar" aria-hidden="true"></div>
         <div class="hero-shell">
             <div class="hero-content">
-                <p class="hero-kicker">DP.PORTFOLIO &middot; Kaunas ir Švenčionėliai</p>
-                <h1 class="hero-title" data-copy="index-1">Fotosesijos ir video Kaune nuo 15 &euro;</h1>
-                <p class="hero-descriptors" data-copy="index-2">Paketai nuo 15 &euro; &middot; Nemokama TFP atranka (10&ndash;15 kadrų)</p>
+                <p class="hero-kicker">Kaunas ir Švenčionėliai &middot; Fotografija ir Video</p>
+                <h1 class="hero-title" data-copy="index-1">Fotosesijos ir video <em>Kaune nuo 15 &euro;</em></h1>
+                <p class="hero-descriptors" data-copy="index-2">Ramus darbas su pozavimo pagalba, natūralus retušas ir pilnos raiškos kadrai privačioje Wfolio galerijoje — paketai nuo 15 &euro; arba nemokama TFP atranka.</p>
                 <div class="hero-actions">
                     <a href="services.html" class="hero-cta-link">
                         <span class="hero-cta-text">Pasirinkti paketą</span>
@@ -209,46 +219,36 @@
                     </a>
                     <a href="#work-showcase" class="hero-secondary-link">Žiūrėti darbus</a>
                 </div>
-                <div class="hero-meta-strip" aria-label="Pagrindinės kryptys">
-                    <a href="services.html" class="hero-meta-link">
-                        <span class="hero-meta-kicker">01 &middot; Paslaugos</span>
-                        <span class="hero-meta-val">Nuo 15 &euro; &middot; Wfolio galerija</span>
-                    </a>
-                    <a href="tfp-booking.html" class="hero-meta-link">
-                        <span class="hero-meta-kicker">02 &middot; TFP mainai</span>
-                        <span class="hero-meta-val">0 &euro; &middot; 10&ndash;15 kadrų</span>
-                    </a>
-                </div>
             </div>
 
             <div class="hero-stage" role="region" aria-roledescription="carousel" aria-label="Paslaugų ir TFP fotosesijų pavyzdžiai">
                 <div class="hero-frame-canvas">
                     <div class="hero-slideshow-viewport">
-                        <figure class="hero-slide active" data-caption="Asmeninė fotosesija gamtoje &middot; Paslaugos">
+                        <figure class="hero-slide active" data-caption="Asmeninė fotosesija gamtoje · Paslaugos">
                             <picture>
                                 <source srcset="assets/paslaugos-02.webp" type="image/webp">
                                 <img src="assets/paslaugos-02.jpg" width="1200" height="800" fetchpriority="high" loading="eager" decoding="async" referrerpolicy="no-referrer" alt="Asmeninė fotosesija pievoje – DP.PORTFOLIO paslaugos">
                             </picture>
                         </figure>
-                        <figure class="hero-slide" data-caption="Portretinė fotosesija miško take &middot; TFP">
+                        <figure class="hero-slide" data-caption="Portretinė fotosesija miško take · TFP">
                             <picture>
                                 <source srcset="assets/tfp-02.webp" type="image/webp">
                                 <img src="assets/tfp-02.jpg" width="600" height="800" loading="eager" decoding="async" referrerpolicy="no-referrer" alt="TFP portretinė fotosesija gamtoje – DP.PORTFOLIO">
                             </picture>
                         </figure>
-                        <figure class="hero-slide" data-caption="Automobilių renginio fotografavimas &middot; Paslaugos">
+                        <figure class="hero-slide" data-caption="Automobilių renginio fotografavimas · Paslaugos">
                             <picture>
                                 <source srcset="assets/paslaugos-01.webp" type="image/webp">
                                 <img src="assets/paslaugos-01.jpg" width="533" height="800" loading="eager" decoding="async" referrerpolicy="no-referrer" alt="Automobilių renginio fotografija – DP.PORTFOLIO paslaugos">
                             </picture>
                         </figure>
-                        <figure class="hero-slide" data-caption="Kūrybinė fotosesija su automobiliu &middot; TFP">
+                        <figure class="hero-slide" data-caption="Kūrybinė fotosesija su automobiliu · TFP">
                             <picture>
                                 <source srcset="assets/tfp-04.webp" type="image/webp">
                                 <img src="assets/tfp-04.jpg" width="600" height="800" loading="eager" decoding="async" referrerpolicy="no-referrer" alt="TFP fotosesija su Audi automobiliu – DP.PORTFOLIO">
                             </picture>
                         </figure>
-                        <figure class="hero-slide" data-caption="Portretas auksinės valandos šviesoje &middot; TFP">
+                        <figure class="hero-slide" data-caption="Portretas auksinės valandos šviesoje · TFP">
                             <picture>
                                 <source srcset="assets/tfp-01.webp" type="image/webp">
                                 <img src="assets/tfp-01.jpg" width="670" height="800" loading="eager" decoding="async" referrerpolicy="no-referrer" alt="TFP portretas auksinės valandos šviesoje – DP.PORTFOLIO">
@@ -263,7 +263,24 @@
                         <span class="hero-slide-caption" id="hero-slide-caption">Asmeninė fotosesija gamtoje &middot; Paslaugos</span>
                     </div>
                     <div class="hero-stage-controls">
-                        <div class="hero-progress" aria-label="Skaidrių peržiūra">
+                        <div class="hero-thumbs" aria-label="Skaidrių miniatiūros">
+                            <button type="button" class="hero-thumb active" data-slide-to="0" aria-label="1 kadras: Asmeninė fotosesija">
+                                <img src="assets/paslaugos-02.jpg" alt="" loading="eager" decoding="async">
+                            </button>
+                            <button type="button" class="hero-thumb" data-slide-to="1" aria-label="2 kadras: Miško portretas">
+                                <img src="assets/tfp-02.jpg" alt="" loading="eager" decoding="async">
+                            </button>
+                            <button type="button" class="hero-thumb" data-slide-to="2" aria-label="3 kadras: Automobilių renginys">
+                                <img src="assets/paslaugos-01.jpg" alt="" loading="eager" decoding="async">
+                            </button>
+                            <button type="button" class="hero-thumb" data-slide-to="3" aria-label="4 kadras: Fotosesija su automobiliu">
+                                <img src="assets/tfp-04.jpg" alt="" loading="eager" decoding="async">
+                            </button>
+                            <button type="button" class="hero-thumb" data-slide-to="4" aria-label="5 kadras: Auksinė valanda">
+                                <img src="assets/tfp-01.jpg" alt="" loading="eager" decoding="async">
+                            </button>
+                        </div>
+                        <div class="hero-progress" aria-label="Skaidrių eiga">
                             <button type="button" class="hero-progress-line active" data-slide-to="0" aria-label="1 kadras"></button>
                             <button type="button" class="hero-progress-line" data-slide-to="1" aria-label="2 kadras"></button>
                             <button type="button" class="hero-progress-line" data-slide-to="2" aria-label="3 kadras"></button>
@@ -281,6 +298,25 @@
                     </div>
                 </div>
             </div>
+        </div>
+
+        <div class="hero-bottom-bar" aria-label="Pagrindiniai faktai">
+            <a href="services.html" class="hero-bottom-item">
+                <span class="hero-bottom-kicker">01 &middot; Paketai</span>
+                <span class="hero-bottom-val">Nuo 15 &euro; &middot; 15&ndash;100+ kadrų</span>
+            </a>
+            <a href="tfp-booking.html" class="hero-bottom-item">
+                <span class="hero-bottom-kicker">02 &middot; TFP mainai</span>
+                <span class="hero-bottom-val">0 &euro; &middot; 10&ndash;15 atrinktų kadrų</span>
+            </a>
+            <a href="#how-booking-works" class="hero-bottom-item">
+                <span class="hero-bottom-kicker">03 &middot; Paruošimas</span>
+                <span class="hero-bottom-val">5&ndash;14 d.d. &middot; Wfolio galerija</span>
+            </a>
+            <a href="contacts.html" class="hero-bottom-item">
+                <span class="hero-bottom-kicker">04 &middot; Miestai</span>
+                <span class="hero-bottom-val">Kaunas ir Švenčionėliai</span>
+            </a>
         </div>
     </section>
 
